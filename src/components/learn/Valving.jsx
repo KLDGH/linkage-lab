@@ -30,9 +30,9 @@ function curves(knee, stiff) {
 }
 
 const STYLES = [
-  { id: 'orifice', label: 'Plain hole', color: '#dc4a3d' },
-  { id: 'linear', label: 'Linear', color: '#8896aa' },
-  { id: 'shim', label: 'Shim stack', color: '#3b82f6' },
+  { id: 'orifice', label: 'Plain hole', color: '#b91c1c' },
+  { id: 'linear', label: 'Linear', color: '#6b635c' },
+  { id: 'shim', label: 'Shim stack', color: '#1d4ed8' },
 ]
 
 export default function Valving() {
@@ -65,8 +65,8 @@ export default function Valving() {
                 <YAxis domain={[0, 4000]} allowDataOverflow tick={TICK} width={44} />
                 <RechartTooltip contentStyle={TT} labelFormatter={(l) => `${l} m/s`}
                   formatter={(v, id) => [`${v} N`, STYLES.find((s) => s.id === id)?.label]} />
-                <ReferenceLine x={LOW} stroke="#a89f92" strokeDasharray="3 3" label={{ value: 'braking', position: 'insideTopLeft', fill: '#8896aa', fontSize: 9 }} />
-                <ReferenceLine x={HIGH} stroke="#a89f92" strokeDasharray="3 3" label={{ value: 'square edge', position: 'insideTopRight', fill: '#8896aa', fontSize: 9 }} />
+                <ReferenceLine x={LOW} stroke="#a89f92" strokeDasharray="3 3" label={{ value: 'braking', position: 'insideTopLeft', fill: '#6b635c', fontSize: 11 }} />
+                <ReferenceLine x={HIGH} stroke="#a89f92" strokeDasharray="3 3" label={{ value: 'square edge', position: 'insideTopRight', fill: '#6b635c', fontSize: 11 }} />
                 {STYLES.map((s) => (
                   <Line key={s.id} type="monotone" dataKey={s.id} stroke={s.color} strokeWidth={s.id === 'linear' ? 1.2 : 2}
                     strokeDasharray={s.id === 'linear' ? '5 4' : undefined} dot={false} isAnimationActive={false} />

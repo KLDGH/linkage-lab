@@ -20,7 +20,7 @@ import { Slider, Choice, Readout, Takeaway } from './kit'
 const CS = 435, R = 368, WB = 1250, H_COG = 1100, RING_R = 64.7, TRAVEL = 160
 const FRONT_X = WB - CS
 const COGS = [10, 21, 32, 42, 52]
-const COG_COLORS = { 10: '#dc4a3d', 21: '#e8743b', 32: '#ca8a04', 42: '#0d9488', 52: '#3b82f6' }
+const COG_COLORS = { 10: '#b91c1c', 21: '#c2410c', 32: '#ca8a04', 42: '#0d9488', 52: '#1d4ed8' }
 const PIVOT_PRESETS = [{ id: 45, label: 'Low · 45' }, { id: 90, label: 'Mid · 90' }, { id: 150, label: 'High · 150' }]
 
 const cogR = (t) => 12.7 / (2 * Math.sin(Math.PI / t))
@@ -91,26 +91,26 @@ export default function AntiSquat() {
               <circle cx={g.axle[0]} cy={-g.axle[1]} r={R} fill="none" stroke="#d9d3ca" strokeWidth={7} />
               <circle cx={FRONT_X} cy={-g.axle[1]} r={R} fill="none" stroke="#d9d3ca" strokeWidth={7} />
               {/* 100% reference: contact patch toward the CoG height over the front axle */}
-              <line x1={g.contact[0]} y1={-g.contact[1]} x2={ref[0]} y2={-ref[1]} stroke="#8896aa" strokeWidth={4} strokeDasharray="16 12" />
+              <line x1={g.contact[0]} y1={-g.contact[1]} x2={ref[0]} y2={-ref[1]} stroke="#6b635c" strokeWidth={4} strokeDasharray="16 12" />
               {/* swingarm and chain lines, extended until they meet */}
               {g.x && <line x1={g.axle[0]} y1={-g.axle[1]} x2={g.x[0]} y2={-g.x[1]} stroke="var(--text-bright)" strokeDasharray="12 10" strokeWidth={3} />}
-              {g.x && <line x1={g.p2[0]} y1={-g.p2[1]} x2={g.x[0]} y2={-g.x[1]} stroke="#e8743b" strokeDasharray="12 10" strokeWidth={3} />}
+              {g.x && <line x1={g.p2[0]} y1={-g.p2[1]} x2={g.x[0]} y2={-g.x[1]} stroke="#c2410c" strokeDasharray="12 10" strokeWidth={3} />}
               <line x1={g.axle[0]} y1={-g.axle[1]} x2={0} y2={-pivotH} stroke="var(--text-bright)" strokeWidth={12} strokeLinecap="round" />
-              <line x1={g.p1[0]} y1={-g.p1[1]} x2={g.p2[0]} y2={-g.p2[1]} stroke="#e8743b" strokeWidth={6} />
+              <line x1={g.p1[0]} y1={-g.p1[1]} x2={g.p2[0]} y2={-g.p2[1]} stroke="#c2410c" strokeWidth={6} />
               <circle cx={0} cy={0} r={RING_R} fill="none" stroke="var(--text-dim)" strokeWidth={6} />
               <circle cx={g.axle[0]} cy={-g.axle[1]} r={g.r2} fill="none" stroke="var(--text-dim)" strokeWidth={6} />
               <circle cx={0} cy={-pivotH} r={16} fill="var(--text-bright)" />
               {/* the anti-squat line, through the intersection */}
-              <line x1={g.contact[0]} y1={-g.contact[1]} x2={asEnd[0]} y2={-asEnd[1]} stroke="#3b82f6" strokeWidth={7} />
-              {g.x && <circle cx={g.x[0]} cy={-g.x[1]} r={18} fill="#e8743b" />}
+              <line x1={g.contact[0]} y1={-g.contact[1]} x2={asEnd[0]} y2={-asEnd[1]} stroke="#1d4ed8" strokeWidth={7} />
+              {g.x && <circle cx={g.x[0]} cy={-g.x[1]} r={18} fill="#c2410c" />}
               <circle cx={g.contact[0]} cy={-g.contact[1]} r={14} fill="var(--text-bright)" />
             </g>
-            <text x={labelX + 30} y={-along(ref, labelX) + 40} fill="#8896aa" fontSize={34} fontFamily="JetBrains Mono">100% line</text>
-            <text x={labelX - 30} y={-Math.min(along(asEnd, labelX), ground + 600) - 16} textAnchor="end" fill="#3b82f6" fontSize={34} fontFamily="JetBrains Mono" fontWeight={600}>anti-squat line</text>
+            <text x={labelX + 30} y={-along(ref, labelX) + 40} fill="#6b635c" fontSize={34} fontFamily="JetBrains Mono">100% line</text>
+            <text x={labelX - 30} y={-Math.min(along(asEnd, labelX), ground + 600) - 16} textAnchor="end" fill="#1d4ed8" fontSize={34} fontFamily="JetBrains Mono" fontWeight={600}>anti-squat line</text>
           </svg>
           <div className="learn-readout">
             <Readout label={`Anti-squat · ${teeth}t`} value={`${Math.round(g.as)}%`}
-              sub={g.as > 115 ? 'pushes back under power' : g.as < 85 ? 'squats under power' : 'close to neutral'} color="#3b82f6" />
+              sub={g.as > 115 ? 'pushes back under power' : g.as < 85 ? 'squats under power' : 'close to neutral'} color="#1d4ed8" />
           </div>
         </div>
         <div className="learn-peaks">
@@ -132,7 +132,7 @@ export default function AntiSquat() {
               label={{ value: 'wheel travel', position: 'insideBottom', offset: -6, ...AXIS_LABEL }} />
             <YAxis domain={[0, 300]} allowDataOverflow ticks={[0, 50, 100, 150, 200, 250, 300]} tick={TICK} width={38} tickFormatter={(v) => `${v}%`} />
             <RechartTooltip contentStyle={TT} labelFormatter={(l) => `${l}% travel`} formatter={(v, c) => [`${v}%`, `${c}t cog`]} />
-            <ReferenceLine y={100} stroke="#a89f92" strokeDasharray="4 3" label={{ value: '100%', position: 'insideTopLeft', fill: '#8896aa', fontSize: 9 }} />
+            <ReferenceLine y={100} stroke="#a89f92" strokeDasharray="4 3" label={{ value: '100%', position: 'insideTopLeft', fill: '#6b635c', fontSize: 11 }} />
             <ReferenceLine x={pos} stroke="var(--text-dim)" />
             {COGS.map((c) => (
               <Line key={c} type="monotone" dataKey={String(c)} stroke={COG_COLORS[c]} dot={false} isAnimationActive={false}

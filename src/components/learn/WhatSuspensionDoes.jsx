@@ -51,9 +51,9 @@ function simulate(mode, speedKmh, heightMm) {
 }
 
 const MODES = [
-  { id: 'rigid', label: 'Rigid', color: '#dc4a3d' },
-  { id: 'spring', label: 'Spring only', color: '#f0b429' },
-  { id: 'damped', label: 'Spring + damper', color: '#3b82f6' },
+  { id: 'rigid', label: 'Rigid', color: '#b91c1c' },
+  { id: 'spring', label: 'Spring only', color: '#b45309' },
+  { id: 'damped', label: 'Spring + damper', color: '#1d4ed8' },
 ]
 
 export default function WhatSuspensionDoes() {
@@ -117,7 +117,7 @@ export default function WhatSuspensionDoes() {
                     <RechartTooltip contentStyle={TT} labelFormatter={(l) => `${l} s`}
                       formatter={(v, k) => k === `l_${mode}` ? [`${v}%`, active.label] : [null, null]} />
                     <ReferenceLine y={100} stroke="#a89f92" strokeDasharray="4 3" />
-                    <ReferenceLine y={0} stroke="#dc4a3d" label={{ value: 'tire off the ground', position: 'insideBottomRight', fill: '#dc4a3d', fontSize: 9 }} />
+                    <ReferenceLine y={0} stroke="#b91c1c" label={{ value: 'tire off the ground', position: 'insideBottomRight', fill: '#b91c1c', fontSize: 11 }} />
                     {MODES.map((m) => lineFor(`l_${m.id}`, m))}
                   </LineChart>
                 </ResponsiveContainer>

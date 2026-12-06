@@ -8,7 +8,7 @@ import { BIKE_PRESETS } from '../lib/bikePresets'
 import { getLrAtTravel, averageLr, progression } from '../lib/linkagePresets'
 import { leverageRatio, resolveSag, lrAtTravelFrac } from '../lib/springMath'
 
-const TICK = { fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }
+const TICK = { fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }
 const TT = { background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'JetBrains Mono', fontSize: 11 }
 const REF_SAG = 0.30 // shock sag the table's numbers are quoted at
 
@@ -90,16 +90,16 @@ export default function BikeCompare({ onUseBike }) {
             <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
             <XAxis dataKey="travel" type="number" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]}
               tickFormatter={(v) => `${v}%`} tick={TICK}
-              label={{ value: 'wheel travel', position: 'insideBottom', offset: -10, fill: '#8896aa', fontSize: 10 }} />
+              label={{ value: 'wheel travel', position: 'insideBottom', offset: -10, fill: '#6b635c', fontSize: 11 }} />
             <YAxis domain={['auto', 'auto']} tick={TICK} width={40}
               tickFormatter={(v) => (view === 'rel' ? `${v.toFixed(2)}×` : v.toFixed(1))} />
             {sagBand && (
-              <ReferenceArea x1={sagBand[0]} x2={Math.max(sagBand[1], sagBand[0] + 1)} fill="#3b82f6" fillOpacity={0.08}
-                label={{ value: '30% shock sag', position: 'insideTop', fill: '#3b82f6', fontSize: 9 }} />
+              <ReferenceArea x1={sagBand[0]} x2={Math.max(sagBand[1], sagBand[0] + 1)} fill="#1d4ed8" fillOpacity={0.08}
+                label={{ value: '30% shock sag', position: 'insideTop', fill: '#1d4ed8', fontSize: 11 }} />
             )}
             {view === 'rel' && (
               <ReferenceLine y={1} stroke="#a89f92" strokeDasharray="4 3"
-                label={{ value: 'average · what Geometric assumes', position: 'insideBottomLeft', fill: '#8896aa', fontSize: 9 }} />
+                label={{ value: 'average · what Geometric assumes', position: 'insideBottomLeft', fill: '#6b635c', fontSize: 11 }} />
             )}
             <Tooltip contentStyle={TT}
               labelFormatter={(l) => `${l}% travel`}

@@ -18,8 +18,8 @@ const STROKE = 55
 const LR = 150 / 55
 const REAR = 0.65
 const A_COLOR = 'var(--text-bright)'
-const B_COLOR = '#3b82f6'
-const LOAD_COLOR = '#f0b429'
+const B_COLOR = '#1d4ed8'
+const LOAD_COLOR = '#b45309'
 
 const forceAt = (rate, preload, x) => (rate * (x + preload)) / 25.4 // lb
 const sagAt = (rate, preload, load) => Math.min(STROKE, Math.max(0, (load * 25.4) / rate - preload))
@@ -68,10 +68,10 @@ export default function RatePreloadSag() {
                 <RechartTooltip contentStyle={TT} labelFormatter={(l) => `${l} mm`}
                   formatter={(v, n) => [`${Math.round(v)} lb`, n === 'a' ? 'Spring A' : 'Spring B']} />
                 <ReferenceLine y={load} stroke={LOAD_COLOR} strokeDasharray="5 3"
-                  label={{ value: 'rider load', position: 'insideTopLeft', fill: LOAD_COLOR, fontSize: 9 }} />
+                  label={{ value: 'rider load', position: 'insideTopLeft', fill: LOAD_COLOR, fontSize: 11 }} />
                 {crossShown && (
                   <ReferenceLine x={+cross.toFixed(1)} stroke="#a89f92" strokeDasharray="3 3"
-                    label={{ value: 'lines cross', position: 'insideTopRight', fill: '#8896aa', fontSize: 9 }} />
+                    label={{ value: 'lines cross', position: 'insideTopRight', fill: '#6b635c', fontSize: 11 }} />
                 )}
                 <Line type="linear" dataKey="b" stroke={B_COLOR} strokeWidth={2} strokeDasharray="6 4" dot={false} isAnimationActive={false} />
                 <Line type="linear" dataKey="a" stroke={A_COLOR} strokeWidth={2} dot={false} isAnimationActive={false} />

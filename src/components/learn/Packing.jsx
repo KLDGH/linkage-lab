@@ -100,13 +100,13 @@ function simulate(zReb, v) {
 }
 
 const VERDICTS = {
-  skipping:  { label: 'Wheel skipping', color: '#f0b429', note: 'Rebound too fast: the suspension springs back past sag and the wheel gets light between hits, losing traction.' },
-  balanced:  { label: 'Returning to sag', color: '#00c97a', note: 'Rebound is matched to the terrain: the suspension recovers to sag just in time for the next hit, ready with full travel.' },
-  packing:   { label: 'Packing down', color: '#e8743b', note: 'Rebound too slow: the suspension can\'t recover between hits, so it rides progressively deeper and runs out of usable travel.' },
-  bottoming: { label: 'Packed to bottom-out', color: '#dc4a3d', note: 'Rebound far too slow: the suspension packs all the way down and bottoms, with no travel left to absorb the next hit.' },
+  skipping:  { label: 'Wheel skipping', color: '#b45309', note: 'Rebound too fast: the suspension springs back past sag and the wheel gets light between hits, losing traction.' },
+  balanced:  { label: 'Returning to sag', color: '#047857', note: 'Rebound is matched to the terrain: the suspension recovers to sag just in time for the next hit, ready with full travel.' },
+  packing:   { label: 'Packing down', color: '#c2410c', note: 'Rebound too slow: the suspension can\'t recover between hits, so it rides progressively deeper and runs out of usable travel.' },
+  bottoming: { label: 'Packed to bottom-out', color: '#b91c1c', note: 'Rebound far too slow: the suspension packs all the way down and bottoms, with no travel left to absorb the next hit.' },
 }
 
-const TICK = { fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }
+const TICK = { fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }
 const TT = { background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'JetBrains Mono', fontSize: 11 }
 const DURATION = 8200 // ms playback (slowed so the bumps don't blast past)
 
@@ -239,9 +239,9 @@ export default function Packing() {
           <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} preserveAspectRatio="xMidYMid meet" className="learn-svg">
             {/* sag reference line for the chassis */}
             <line x1={0} y1={chassisSagY} x2={SCENE_W} y2={chassisSagY}
-              stroke="#3b82f6" strokeDasharray="6 5" strokeWidth={1} strokeOpacity={0.8} />
+              stroke="#1d4ed8" strokeDasharray="6 5" strokeWidth={1} strokeOpacity={0.8} />
             <text x={SCENE_W - 6} y={chassisSagY - 6} textAnchor="end"
-              fill="#3b82f6" fontSize={11} fontFamily="JetBrains Mono">chassis at sag</text>
+              fill="#1d4ed8" fontSize={11} fontFamily="JetBrains Mono">chassis at sag</text>
             {/* ground + bumps */}
             <path d={groundPath} fill="#d9d3ca" stroke="#a89f92" strokeWidth={1.5} />
             {/* spring */}
@@ -280,22 +280,22 @@ export default function Packing() {
             <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
             <XAxis dataKey="t" type="number" domain={[0, T_END]} ticks={[0, 0.5, 1, 1.5, 2, 2.5]}
               tickFormatter={(v2) => `${v2}s`} tick={TICK}
-              label={{ value: 'time', position: 'insideBottom', offset: -8, fill: '#8896aa', fontSize: 10 }} />
+              label={{ value: 'time', position: 'insideBottom', offset: -8, fill: '#6b635c', fontSize: 11 }} />
             <YAxis reversed domain={[0, TOTAL + 8]} ticks={[0, 30, 60, 90, 120]}
               tickFormatter={(v2) => `${Math.round(v2)}`} tick={TICK} width={36}
-              label={{ value: 'mm used', angle: -90, position: 'insideLeft', offset: 12, fill: '#8896aa', fontSize: 10 }} />
+              label={{ value: 'mm used', angle: -90, position: 'insideLeft', offset: 12, fill: '#6b635c', fontSize: 11 }} />
             <RechartTooltip contentStyle={TT}
               formatter={(v2) => [`${v2} mm used`, 'Travel']} labelFormatter={(l) => `${l}s`} />
-            <ReferenceLine y={SAG} stroke="#3b82f6" strokeDasharray="5 4" strokeWidth={1.5} />
-            <ReferenceLine y={TOTAL} stroke="#dc4a3d" strokeDasharray="5 4" strokeWidth={1.5} />
+            <ReferenceLine y={SAG} stroke="#1d4ed8" strokeDasharray="5 4" strokeWidth={1.5} />
+            <ReferenceLine y={TOTAL} stroke="#b91c1c" strokeDasharray="5 4" strokeWidth={1.5} />
             <ReferenceLine x={tSec} stroke="var(--text-dim)" strokeWidth={1} />
             <Line type="monotone" dataKey="travel" stroke={v.color} strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
         <div className="chart-legend">
           <span><span className="dot" style={{ background: v.color }} /> Travel used</span>
-          <span><span className="dot" style={{ background: '#3b82f6' }} /> Sag ({Math.round(SAG)} mm)</span>
-          <span><span className="dot" style={{ background: '#dc4a3d' }} /> Bottom-out ({TOTAL} mm)</span>
+          <span><span className="dot" style={{ background: '#1d4ed8' }} /> Sag ({Math.round(SAG)} mm)</span>
+          <span><span className="dot" style={{ background: '#b91c1c' }} /> Bottom-out ({TOTAL} mm)</span>
         </div>
       </div>
 

@@ -53,18 +53,18 @@ export default function Stiction() {
             {/* axes through sag */}
             <line x1={PAD} y1={H / 2} x2={W - PAD / 2} y2={H / 2} stroke="#d9d3ca" />
             <line x1={W / 2} y1={PAD / 4} x2={W / 2} y2={H - PAD / 4} stroke="#d9d3ca" />
-            <text x={W - PAD / 2} y={H / 2 - 6} textAnchor="end" fill="#8896aa" fontSize={10} fontFamily="JetBrains Mono">wheel movement → deeper</text>
-            <text x={W / 2 + 6} y={PAD / 2} fill="#8896aa" fontSize={10} fontFamily="JetBrains Mono">force at the wheel ↑</text>
+            <text x={W - PAD / 2} y={H / 2 - 6} textAnchor="end" fill="#6b635c" fontSize={10} fontFamily="JetBrains Mono">wheel movement → deeper</text>
+            <text x={W / 2 + 6} y={PAD / 2} fill="#6b635c" fontSize={10} fontFamily="JetBrains Mono">force at the wheel ↑</text>
             {/* spring alone */}
             <line x1={sx(-AMP_MAX)} y1={sy(-wheelRate * AMP_MAX)} x2={sx(AMP_MAX)} y2={sy(wheelRate * AMP_MAX)}
               stroke="var(--text-bright)" strokeDasharray="5 4" strokeWidth={1.2} />
             {/* friction loop */}
-            <polygon points={loop} fill="#f0b429" fillOpacity={0.22} stroke="#e8743b" strokeWidth={2} strokeLinejoin="round" />
-            <text x={sx(amp) + 8} y={sy(springSwing) + 4} fill="#e8743b" fontSize={10} fontFamily="JetBrains Mono">stuck</text>
-            <text x={sx(-amp) - 8} y={sy(-springSwing) + 4} textAnchor="end" fill="#e8743b" fontSize={10} fontFamily="JetBrains Mono">stuck</text>
+            <polygon points={loop} fill="#b45309" fillOpacity={0.22} stroke="#c2410c" strokeWidth={2} strokeLinejoin="round" />
+            <text x={sx(amp) + 8} y={sy(springSwing) + 4} fill="#c2410c" fontSize={10} fontFamily="JetBrains Mono">stuck</text>
+            <text x={sx(-amp) - 8} y={sy(-springSwing) + 4} textAnchor="end" fill="#c2410c" fontSize={10} fontFamily="JetBrains Mono">stuck</text>
           </svg>
           <div className="learn-readout">
-            <Readout label="Breakaway at the wheel" value={`${Math.round(fWheel)} N`} sub={`${friction} N ÷ ${lr} leverage`} color="#e8743b" />
+            <Readout label="Breakaway at the wheel" value={`${Math.round(fWheel)} N`} sub={`${friction} N ÷ ${lr} leverage`} color="#c2410c" />
             <Readout label="On this chatter" value={`${Math.round(share)}%`} sub="friction vs the spring's own change" />
           </div>
         </div>

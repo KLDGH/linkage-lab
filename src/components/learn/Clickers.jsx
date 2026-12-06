@@ -24,28 +24,28 @@ const coeff = (key, s) => RANGE[key][0] + s * (RANGE[key][1] - RANGE[key][0])
 
 const CLICKERS = {
   lsc: {
-    abbr: 'LSC', name: 'Low-speed compression', color: '#3b82f6',
+    abbr: 'LSC', name: 'Low-speed compression', color: '#1d4ed8',
     zone: [0, VK],
     governs: 'Slow, deliberate loads: brake dive, berms, g-outs, pumping, and weight transfer.',
     tooMuch: 'Harsh over small bumps; the wheel deflects instead of absorbing, costing grip.',
     tooLittle: 'Vague and wallowy; the bike dives under braking and sinks in berms.',
   },
   hsc: {
-    abbr: 'HSC', name: 'High-speed compression', color: '#2dd4bf',
+    abbr: 'HSC', name: 'High-speed compression', color: '#0f766e',
     zone: [VK, VMAX],
     governs: 'Sharp, sudden hits: square edges, roots, rocks, and hard landings.',
     tooMuch: 'Harsh on sharp impacts; the wheel skips across the tops of hits.',
     tooLittle: 'Blows through travel and bottoms hard on big hits.',
   },
   lsr: {
-    abbr: 'LSR', name: 'Low-speed rebound', color: '#f0b429',
+    abbr: 'LSR', name: 'Low-speed rebound', color: '#854d0e',
     zone: [-VK, 0],
     governs: 'How the bike settles and holds its ride height between hits and through turns.',
     tooMuch: 'Sits low and feels sluggish; slow to recover and packs over small bumps.',
     tooLittle: 'Springs back quickly: lively but loose, and hard to keep composed.',
   },
   hsr: {
-    abbr: 'HSR', name: 'High-speed rebound', color: '#e8743b',
+    abbr: 'HSR', name: 'High-speed rebound', color: '#b91c1c',
     zone: [-VMAX, -VK],
     governs: 'Recovery after big compressions: this is the packing circuit from the rebound module.',
     tooMuch: 'Packs down through repeated big hits; rides deep and harsh.',
@@ -70,7 +70,7 @@ function forceAt(v, c) {
   return -(c.lsr * Math.min(a, VK) + c.hsr * Math.max(0, a - VK))
 }
 
-const TICK = { fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }
+const TICK = { fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }
 const TT = { background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'JetBrains Mono', fontSize: 11 }
 
 // One firm/soft vocabulary for both the axis ticks and the tooltip — they used
@@ -159,15 +159,15 @@ export default function Clickers() {
             <ReferenceArea x1={def.zone[0]} x2={def.zone[1]} fill={def.color} fillOpacity={0.1} />
             <XAxis dataKey="v" type="number" domain={[-VMAX, VMAX]}
               ticks={[-1.5, -1, -0.5, 0, 0.5, 1, 1.5]} tickFormatter={(v) => `${v}`} tick={TICK}
-              label={{ value: '←  rebound      shaft velocity (m/s)      compression  →', position: 'insideBottom', offset: -10, fill: '#8896aa', fontSize: 10 }} />
+              label={{ value: '← rebound · shaft m/s · compression →', position: 'insideBottom', offset: -10, fill: '#6b635c', fontSize: 11 }} />
             <YAxis domain={[-2000, 2000]} ticks={[-1800, -900, 0, 900, 1800]}
               tickFormatter={(v) => feelOf(v)}
-              tick={TICK} width={46} />
+              tick={TICK} width={62} />
             <RechartTooltip contentStyle={TT}
               formatter={(val) => [`${feelOf(val) || 'none'} (${val >= 0 ? 'compression' : 'rebound'})`, 'Push-back']}
               labelFormatter={(l) => `${l} m/s`} />
             {/* blow-off knees (low/high split) */}
-            <ReferenceLine x={VK} stroke="#a89f92" strokeDasharray="4 4" label={{ value: `${VK} m/s`, position: 'top', fill: '#a89f92', fontSize: 9 }} />
+            <ReferenceLine x={VK} stroke="#a89f92" strokeDasharray="4 4" label={{ value: `${VK} m/s`, position: 'top', fill: '#a89f92', fontSize: 11 }} />
             <ReferenceLine x={-VK} stroke="#a89f92" strokeDasharray="4 4" />
             <ReferenceLine x={0} stroke="#6b6259" strokeWidth={1} />
             <ReferenceLine y={0} stroke="#6b6259" strokeWidth={1} />
@@ -175,7 +175,7 @@ export default function Clickers() {
             {MOMENTS.map((t) => (
               <ReferenceDot key={t.label} x={t.v} y={forceAt(t.v, c)} r={3.5}
                 fill="var(--text-bright)" stroke="none"
-                label={{ value: t.label, position: t.v >= 0 ? 'top' : 'bottom', fill: 'var(--text-dim)', fontSize: 9, fontFamily: 'JetBrains Mono' }} />
+                label={{ value: t.label, position: t.v >= 0 ? 'top' : 'bottom', fill: 'var(--text-dim)', fontSize: 11, fontFamily: 'JetBrains Mono' }} />
             ))}
             <Line type="monotone" dataKey="f" stroke="var(--text-bright)" strokeWidth={2.5} dot={false} isAnimationActive={false} />
           </LineChart>
@@ -201,11 +201,11 @@ export default function Clickers() {
             <p>{def.governs}</p>
           </div>
           <div>
-            <span className="clicker-readout-label" style={{ color: '#dc4a3d' }}>Too much</span>
+            <span className="clicker-readout-label" style={{ color: '#b91c1c' }}>Too much</span>
             <p>{def.tooMuch}</p>
           </div>
           <div>
-            <span className="clicker-readout-label" style={{ color: '#e8a33b' }}>Too little</span>
+            <span className="clicker-readout-label" style={{ color: '#854d0e' }}>Too little</span>
             <p>{def.tooLittle}</p>
           </div>
         </div>

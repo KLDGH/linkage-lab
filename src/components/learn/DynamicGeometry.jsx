@@ -76,18 +76,18 @@ export default function DynamicGeometry() {
             <g opacity={0.35}>
               <circle cx={0} cy={-R} r={R} fill="none" stroke="#a89f92" strokeWidth={6} />
               <circle cx={WB} cy={-R} r={R} fill="none" stroke="#a89f92" strokeWidth={6} />
-              <polyline points={frame(base)} fill="none" stroke="#8896aa" strokeWidth={12} strokeLinejoin="round" />
-              <line x1={WB} y1={-R} x2={base.hb[0]} y2={-base.hb[1]} stroke="#8896aa" strokeWidth={10} />
+              <polyline points={frame(base)} fill="none" stroke="#6b635c" strokeWidth={12} strokeLinejoin="round" />
+              <line x1={WB} y1={-R} x2={base.hb[0]} y2={-base.hb[1]} stroke="#6b635c" strokeWidth={10} />
             </g>
             {/* now */}
             <circle cx={0} cy={-R} r={R} fill="none" stroke="var(--text-bright)" strokeWidth={8} />
             <circle cx={now.fa[0]} cy={-R} r={R} fill="none" stroke="var(--text-bright)" strokeWidth={8} />
-            <polyline points={frame(now)} fill="none" stroke="#3b82f6" strokeWidth={14} strokeLinejoin="round" />
+            <polyline points={frame(now)} fill="none" stroke="#1d4ed8" strokeWidth={14} strokeLinejoin="round" />
             <line x1={now.fa[0]} y1={-R} x2={now.hb[0]} y2={-now.hb[1]} stroke="var(--text-bright)" strokeWidth={12} />
-            <circle cx={now.bb[0]} cy={-now.bb[1]} r={22} fill="#3b82f6" />
+            <circle cx={now.bb[0]} cy={-now.bb[1]} r={22} fill="#1d4ed8" />
           </svg>
           <div className="learn-readout">
-            <Readout label="Head angle" value={`${s.ha.toFixed(1)}°`} sub={`${sign(s.ha - HA0)}° · ${s.ha < HA0 - 0.05 ? 'slacker' : s.ha > HA0 + 0.05 ? 'steeper' : 'as charted'}`} color="#3b82f6" />
+            <Readout label="Head angle" value={`${s.ha.toFixed(1)}°`} sub={`${sign(s.ha - HA0)}° · ${s.ha < HA0 - 0.05 ? 'slacker' : s.ha > HA0 + 0.05 ? 'steeper' : 'as charted'}`} color="#1d4ed8" />
             <Readout label="BB height" value={`${Math.round(s.bb)} mm`} sub={`${sign(s.bb - BBH, 0)} mm`} />
             <Readout label="Trail" value={`${Math.round(s.trail)} mm`} sub={`${sign(s.trail - trail0, 0)} mm`} />
           </div>

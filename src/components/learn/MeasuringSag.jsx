@@ -17,8 +17,8 @@ const VIEW = 40              // mm of stroke drawn (sag lives in the first 40)
 const SCALE = 13             // px per mm in the drawing
 const X0 = 70                // where the seal sits in the drawing
 
-const RISE = '#e8743b'
-const SINK = '#3b82f6'
+const RISE = '#c2410c'
+const SINK = '#1d4ed8'
 
 export default function MeasuringSag() {
   const [friction, setFriction] = useState(60)
@@ -49,12 +49,12 @@ export default function MeasuringSag() {
             {[0, 10, 20, 30, 40].map((mm) => (
               <g key={mm}>
                 <line x1={px(mm)} y1={126} x2={px(mm)} y2={132} stroke="#a89f92" />
-                <text x={px(mm)} y={146} textAnchor="middle" fill="#8896aa" fontSize={10} fontFamily="JetBrains Mono">{mm}</text>
+                <text x={px(mm)} y={146} textAnchor="middle" fill="#6b635c" fontSize={10} fontFamily="JetBrains Mono">{mm}</text>
               </g>
             ))}
-            <text x={px(VIEW)} y={164} textAnchor="end" fill="#8896aa" fontSize={10} fontFamily="JetBrains Mono">mm of a {STROKE} mm stroke</text>
+            <text x={px(VIEW)} y={164} textAnchor="end" fill="#6b635c" fontSize={10} fontFamily="JetBrains Mono">mm of a {STROKE} mm stroke</text>
             {/* the stiction zone between the two readings */}
-            <rect x={px(sink)} y={88} width={Math.max(1, px(rise) - px(sink))} height={24} fill="#f0b429" fillOpacity={0.25} />
+            <rect x={px(sink)} y={88} width={Math.max(1, px(rise) - px(sink))} height={24} fill="#b45309" fillOpacity={0.25} />
             {/* o-ring readings */}
             <rect x={px(sink) - 3} y={86} width={6} height={28} rx={2} fill={SINK} />
             <rect x={px(rise) - 3} y={86} width={6} height={28} rx={2} fill={RISE} />

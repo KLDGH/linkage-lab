@@ -56,7 +56,7 @@ function buildData(h) {
   return pts
 }
 
-const TICK = { fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }
+const TICK = { fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }
 const TT = { background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'JetBrains Mono', fontSize: 11 }
 
 // scene geometry (SVG px). Scale 0.5 px/mm, bike faces right.
@@ -145,19 +145,19 @@ export default function AxlePath() {
               <rect x={295} y={GROUND_Y - 30} width={44} height={30} fill="#d9d3ca" stroke="#a89f92" strokeWidth={1.5} />
               {/* impact direction off the step corner */}
               <line x1={295} y1={GROUND_Y - 30} x2={262} y2={GROUND_Y - 63}
-                stroke="#dc4a3d" strokeWidth={2} markerEnd="url(#ap-arrow)" />
-              <text x={252} y={GROUND_Y - 70} textAnchor="end" fill="#dc4a3d" fontSize={11} fontFamily="JetBrains Mono">impact</text>
+                stroke="#b91c1c" strokeWidth={2} markerEnd="url(#ap-arrow)" />
+              <text x={252} y={GROUND_Y - 70} textAnchor="end" fill="#b91c1c" fontSize={11} fontFamily="JetBrains Mono">impact</text>
             </g>
             <defs>
               <marker id="ap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-                <path d="M0,0 L10,5 L0,10 z" fill="#dc4a3d" />
+                <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c" />
               </marker>
             </defs>
             {/* front-triangle hint */}
             <line x1={BB.x} y1={BB.y} x2={BB.x + 170} y2={BB.y - 85} stroke="var(--border)" strokeWidth={5} />
             <line x1={pivot.x} y1={pivot.y} x2={BB.x + 170} y2={BB.y - 85} stroke="var(--border)" strokeWidth={5} />
             {/* axle path trace */}
-            <polyline points={pathTrace} fill="none" stroke="#3b82f6" strokeWidth={2} strokeDasharray="5 4" strokeOpacity={0.8} />
+            <polyline points={pathTrace} fill="none" stroke="#1d4ed8" strokeWidth={2} strokeDasharray="5 4" strokeOpacity={0.8} />
             {/* swingarm */}
             <line x1={pivot.x} y1={pivot.y} x2={axle.x} y2={axle.y} stroke="var(--text-bright)" strokeWidth={6} strokeLinecap="round" />
             {/* seat-tube hint: BB up to pivot */}
@@ -165,12 +165,12 @@ export default function AxlePath() {
             {/* chain */}
             {idler ? (
               <>
-                <line x1={chainStart.x} y1={chainStart.y} x2={pivot.x} y2={pivot.y - 10} stroke="#00c97a" strokeWidth={2.5} />
-                <line x1={pivot.x} y1={pivot.y - 10} x2={chainEnd.x} y2={chainEnd.y} stroke="#00c97a" strokeWidth={2.5} />
-                <circle cx={pivot.x} cy={pivot.y} r={10} fill="none" stroke="#00c97a" strokeWidth={2.5} />
+                <line x1={chainStart.x} y1={chainStart.y} x2={pivot.x} y2={pivot.y - 10} stroke="#047857" strokeWidth={2.5} />
+                <line x1={pivot.x} y1={pivot.y - 10} x2={chainEnd.x} y2={chainEnd.y} stroke="#047857" strokeWidth={2.5} />
+                <circle cx={pivot.x} cy={pivot.y} r={10} fill="none" stroke="#047857" strokeWidth={2.5} />
               </>
             ) : (
-              <line x1={chainStart.x} y1={chainStart.y} x2={chainEnd.x} y2={chainEnd.y} stroke="#e8743b" strokeWidth={2.5} />
+              <line x1={chainStart.x} y1={chainStart.y} x2={chainEnd.x} y2={chainEnd.y} stroke="#c2410c" strokeWidth={2.5} />
             )}
             {/* chainring + BB */}
             <circle cx={BB.x} cy={BB.y} r={ringR} fill="none" stroke="var(--text-dim)" strokeWidth={2.5} />
@@ -182,12 +182,12 @@ export default function AxlePath() {
             {/* rear wheel + cassette + axle */}
             <circle cx={axle.x} cy={axle.y} r={WHEEL_R} fill="none" stroke="var(--text-bright)" strokeWidth={4} strokeOpacity={0.9} />
             <circle cx={axle.x} cy={axle.y} r={cogR} fill="none" stroke="var(--text-dim)" strokeWidth={2} />
-            <circle cx={axle.x} cy={axle.y} r={5} fill="#3b82f6" />
+            <circle cx={axle.x} cy={axle.y} r={5} fill="#1d4ed8" />
           </svg>
           <div className="learn-readout">
             <div className="learn-readout-item">
               <span className="learn-readout-label">Axle offset</span>
-              <span className="learn-readout-val" style={{ color: '#3b82f6' }}>
+              <span className="learn-readout-val" style={{ color: '#1d4ed8' }}>
                 {rearCur >= 0 ? '+' : '−'}{Math.abs(rearCur).toFixed(0)} mm
               </span>
               <span className="learn-readout-sub" style={{ color: 'var(--text-dim)' }}>
@@ -196,7 +196,7 @@ export default function AxlePath() {
             </div>
             <div className="learn-readout-item">
               <span className="learn-readout-label">Pedal kickback</span>
-              <span className="learn-readout-val" style={{ color: idler ? '#00c97a' : '#e8743b' }}>
+              <span className="learn-readout-val" style={{ color: idler ? '#047857' : '#c2410c' }}>
                 {kickCur.toFixed(0)}°
               </span>
               <span className="learn-readout-sub" style={{ color: 'var(--text-dim)' }}>
@@ -207,13 +207,13 @@ export default function AxlePath() {
         </div>
         <div className="learn-peaks">
           <span className="learn-peak">
-            Max rearward:&nbsp;<strong style={{ color: '#3b82f6' }}>{rearMax.toFixed(0)} mm</strong>&nbsp;at {rearMaxY} mm travel
+            Max rearward:&nbsp;<strong style={{ color: '#1d4ed8' }}>{rearMax.toFixed(0)} mm</strong>&nbsp;at {rearMaxY} mm travel
           </span>
           <span className="learn-peak">
             Chain growth at bottom-out:&nbsp;<strong>{growthEnd.toFixed(0)} mm</strong>
           </span>
           <span className="learn-peak">
-            Kickback:&nbsp;<strong style={{ color: '#e8743b' }}>{kickEnd.toFixed(0)}°</strong> direct ·&nbsp;<strong style={{ color: '#00c97a' }}>0°</strong> over idler
+            Kickback:&nbsp;<strong style={{ color: '#c2410c' }}>{kickEnd.toFixed(0)}°</strong> direct ·&nbsp;<strong style={{ color: '#047857' }}>0°</strong> over idler
           </span>
           <span className="learn-peak learn-peak-hint">
             Frame-fixed view, the way linkage software draws it: the wheel arcs up into the frame as the suspension compresses.
@@ -231,9 +231,9 @@ export default function AxlePath() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
                 <XAxis dataKey="y" type="number" domain={[0, TRAVEL]} ticks={[0, 40, 80, 120, 160]}
                   tickFormatter={(v) => `${v}`} tick={TICK}
-                  label={{ value: 'wheel travel (mm)', position: 'insideBottom', offset: -4, fill: '#8896aa', fontSize: 9 }} />
+                  label={{ value: 'wheel travel (mm)', position: 'insideBottom', offset: -4, fill: '#6b635c', fontSize: 11 }} />
                 <YAxis tickFormatter={(v) => `${v}`} tick={TICK} width={34}
-                  label={{ value: 'mm rear', angle: -90, position: 'insideLeft', offset: 10, fill: '#8896aa', fontSize: 9 }} />
+                  label={{ value: 'mm rear', angle: -90, position: 'insideLeft', offset: 10, fill: '#6b635c', fontSize: 11 }} />
                 <RechartTooltip contentStyle={TT}
                   formatter={(v, name) => name === 'rear' ? [`${v} mm ${v >= 0 ? 'rearward' : 'forward'}`, 'Axle'] : [null, null]}
                   labelFormatter={(l) => `${l} mm travel`} />
@@ -241,11 +241,11 @@ export default function AxlePath() {
                 <ReferenceLine x={Math.round(yCur)} stroke="var(--text-dim)" strokeWidth={1} />
                 <Line type="monotone" dataKey="rearLow" stroke="#bbb" strokeWidth={1} dot={false} isAnimationActive={false} />
                 <Line type="monotone" dataKey="rearHigh" stroke="#bbb" strokeWidth={1} dot={false} isAnimationActive={false} />
-                <Line type="monotone" dataKey="rear" stroke="#3b82f6" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <Line type="monotone" dataKey="rear" stroke="#1d4ed8" strokeWidth={2} dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
             <div className="chart-legend">
-              <span><span className="dot" style={{ background: '#3b82f6' }} /> Your pivot</span>
+              <span><span className="dot" style={{ background: '#1d4ed8' }} /> Your pivot</span>
               <span><span className="dot" style={{ background: '#bbb' }} /> Low / high presets</span>
             </div>
           </div>
@@ -256,21 +256,21 @@ export default function AxlePath() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
                 <XAxis dataKey="y" type="number" domain={[0, TRAVEL]} ticks={[0, 40, 80, 120, 160]}
                   tickFormatter={(v) => `${v}`} tick={TICK}
-                  label={{ value: 'wheel travel (mm)', position: 'insideBottom', offset: -4, fill: '#8896aa', fontSize: 9 }} />
+                  label={{ value: 'wheel travel (mm)', position: 'insideBottom', offset: -4, fill: '#6b635c', fontSize: 11 }} />
                 <YAxis tickFormatter={(v) => `${v}°`} tick={TICK} width={38} />
                 <RechartTooltip contentStyle={TT}
                   formatter={(v, name) => [`${v}°`, name === 'kickDirect' ? 'Chain direct' : 'Over idler']}
                   labelFormatter={(l) => `${l} mm travel`} />
                 <ReferenceLine x={Math.round(yCur)} stroke="var(--text-dim)" strokeWidth={1} />
-                <Line type="monotone" dataKey="kickDirect" stroke="#e8743b" strokeWidth={2}
+                <Line type="monotone" dataKey="kickDirect" stroke="#c2410c" strokeWidth={2}
                   strokeOpacity={idler ? 0.35 : 1} strokeDasharray={idler ? '5 4' : undefined} dot={false} isAnimationActive={false} />
-                <Line type="monotone" dataKey="kickIdler" stroke="#00c97a" strokeWidth={2}
+                <Line type="monotone" dataKey="kickIdler" stroke="#047857" strokeWidth={2}
                   strokeOpacity={idler ? 1 : 0.35} strokeDasharray={idler ? undefined : '5 4'} dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
             <div className="chart-legend">
-              <span><span className="dot" style={{ background: '#e8743b' }} /> Chain direct</span>
-              <span><span className="dot" style={{ background: '#00c97a' }} /> Over idler</span>
+              <span><span className="dot" style={{ background: '#c2410c' }} /> Chain direct</span>
+              <span><span className="dot" style={{ background: '#047857' }} /> Over idler</span>
             </div>
           </div>
         </div>

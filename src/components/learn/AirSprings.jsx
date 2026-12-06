@@ -42,7 +42,7 @@ function sagFor(psi, spacers, neg) {
   return lo
 }
 
-const AIR = '#3b82f6'
+const AIR = '#1d4ed8'
 const COIL = 'var(--text-bright)'
 
 export default function AirSprings() {
@@ -83,8 +83,8 @@ export default function AirSprings() {
                 <YAxis tick={TICK} width={44} domain={[0, 'auto']} />
                 <RechartTooltip contentStyle={TT} labelFormatter={(l) => `${l} mm`}
                   formatter={(v, n) => [`${Math.round(v)} lb`, n === 'air' ? 'Air spring' : 'Coil, same sag']} />
-                <ReferenceLine y={LOAD} stroke="#f0b429" strokeDasharray="5 3"
-                  label={{ value: 'rider load', position: 'insideTopLeft', fill: '#f0b429', fontSize: 9 }} />
+                <ReferenceLine y={LOAD} stroke="#b45309" strokeDasharray="5 3"
+                  label={{ value: 'rider load', position: 'insideTopLeft', fill: '#b45309', fontSize: 11 }} />
                 <Line type="linear" dataKey="coil" stroke={COIL} strokeWidth={1.5} strokeDasharray="6 4" dot={false} isAnimationActive={false} />
                 <Line type="monotone" dataKey="air" stroke={AIR} strokeWidth={2} dot={false} isAnimationActive={false} />
                 <ReferenceDot x={+sag.toFixed(1)} y={LOAD} r={4} fill={AIR} stroke="none" />

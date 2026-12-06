@@ -23,10 +23,10 @@ const SAG_MIN = 18
 const SAG_MAX = 40
 
 const SAG_ZONES = [
-  { id: 'xc',     label: 'XC',     min: 18, max: 24, color: '#8b5cf6' },
-  { id: 'trail',  label: 'Trail',  min: 23, max: 29, color: '#3b82f6' },
-  { id: 'enduro', label: 'Enduro', min: 27, max: 34, color: '#00c97a' },
-  { id: 'dh',     label: 'DH',     min: 32, max: 40, color: '#f0b429' },
+  { id: 'xc',     label: 'XC',     min: 18, max: 24, color: '#6d28d9' },
+  { id: 'trail',  label: 'Trail',  min: 23, max: 29, color: '#1d4ed8' },
+  { id: 'enduro', label: 'Enduro', min: 27, max: 34, color: '#047857' },
+  { id: 'dh',     label: 'DH',     min: 32, max: 40, color: '#b45309' },
 ]
 
 const BIAS_MIN = 45
@@ -34,10 +34,10 @@ const BIAS_MAX = 80
 
 // Rear bias follows riding position, so the slider reads in riding styles.
 const BIAS_ZONES = [
-  { id: 'xc',     label: 'XC',     min: 45, max: 58, color: '#8b5cf6' },
-  { id: 'trail',  label: 'Trail',  min: 58, max: 65, color: '#3b82f6' },
-  { id: 'enduro', label: 'Enduro', min: 65, max: 71, color: '#00c97a' },
-  { id: 'dh',     label: 'DH',     min: 71, max: 80, color: '#f0b429' },
+  { id: 'xc',     label: 'XC',     min: 45, max: 58, color: '#6d28d9' },
+  { id: 'trail',  label: 'Trail',  min: 58, max: 65, color: '#1d4ed8' },
+  { id: 'enduro', label: 'Enduro', min: 65, max: 71, color: '#047857' },
+  { id: 'dh',     label: 'DH',     min: 71, max: 80, color: '#b45309' },
 ]
 const getBiasZone = (pct) => BIAS_ZONES.find((z) => pct < z.max) || BIAS_ZONES[3]
 
@@ -45,7 +45,7 @@ const getBiasZone = (pct) => BIAS_ZONES.find((z) => pct < z.max) || BIAS_ZONES[3
 const CHART_PRESET_IDS = ['dwlink', 'horst', 'vpp', 'highpivot']
 
 // Color for the active measured-bike / custom curve in charts and notes
-const BIKE_COLOR = '#8b5cf6'
+const BIKE_COLOR = '#6d28d9'
 
 // Rider-facing suspension types. Each maps to an archetype whose curve comes
 // from the bike named in `source`. The size of the correction is
@@ -737,7 +737,7 @@ export default function SpringCalculator({ requestedBike = null }) {
                     {progOpen && (
                       <div style={{ marginTop: 10 }}>
                       {selectedPreset && customProg === null && (
-                        <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginBottom: 6, paddingLeft: 2 }}>
+                        <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginBottom: 6, paddingLeft: 2 }}>
                           This type: <span style={{ color: selectedPreset.color }}>{selectedPreset.prog}%</span>. Override below with your bike's own figure.
                         </div>
                       )}
@@ -754,7 +754,7 @@ export default function SpringCalculator({ requestedBike = null }) {
                         {customProg !== null && (
                           <button
                             onClick={() => setCustomProg(null)}
-                            style={{ fontSize: 10, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '3px 7px', cursor: 'pointer', marginTop: 18, whiteSpace: 'nowrap' }}
+                            style={{ fontSize: 11, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '3px 7px', cursor: 'pointer', marginTop: 18, whiteSpace: 'nowrap' }}
                           >
                             reset
                           </button>
@@ -763,11 +763,11 @@ export default function SpringCalculator({ requestedBike = null }) {
 
                       {/* Custom curve: 3 points the rider enters */}
                       <div style={{ marginTop: 12 }}>
-                        <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: customPreset ? 'var(--accent)' : 'var(--text-dim)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: customPreset ? 'var(--accent)' : 'var(--text-dim)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
                           Or a measured curve (3 pts)
                           <InfoIcon text={`For bikes where you have the leverage numbers off a graph. Read LR at the top, middle, and bottom of travel and enter them here. The calculator uses the three values as entered, and works out the shock stroke they imply from your travel.`} width={290} />
                           {customPreset && (
-                            <button onClick={clearCurve} style={{ marginLeft: 'auto', fontSize: 9, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', cursor: 'pointer' }}>reset</button>
+                            <button onClick={clearCurve} style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', cursor: 'pointer' }}>reset</button>
                           )}
                         </div>
                         <div style={{ display: 'flex', gap: 6 }}>
@@ -779,16 +779,16 @@ export default function SpringCalculator({ requestedBike = null }) {
                                 onChange={(e) => setCurveField(field)(e.target.value)}
                                 min={1} max={5} step={0.05}
                               />
-                              <div style={{ fontSize: 9, color: 'var(--text-dim)', textAlign: 'center', marginTop: 3, fontFamily: 'var(--font-mono)' }}>{pos} · LR</div>
+                              <div style={{ fontSize: 11, color: 'var(--text-dim)', textAlign: 'center', marginTop: 3, fontFamily: 'var(--font-mono)' }}>{pos} · LR</div>
                             </div>
                           ))}
                         </div>
                         {customPreset && calc.usesAbsCurve && calc.effStroke && (
-                          <div style={{ fontSize: 9.5, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginTop: 7, lineHeight: 1.55 }}>
+                          <div style={{ fontSize: 11.5, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginTop: 7, lineHeight: 1.55 }}>
                             Your numbers are used as-is. With {vals.wheelTravel}mm travel they imply a{' '}
                             <span style={{ color: 'var(--accent)' }}>{calc.effStroke.toFixed(1)}mm stroke</span>, which the calc uses.
                             {Math.abs(calc.effStroke - vals.shockStroke) / vals.shockStroke > 0.04 && (
-                              <span style={{ color: '#f0b429' }}> Your Shock Stroke field says {vals.shockStroke}mm, worth a re-check.</span>
+                              <span style={{ color: '#b45309' }}> Your Shock Stroke field says {vals.shockStroke}mm, worth a re-check.</span>
                             )}
                           </div>
                         )}
@@ -940,10 +940,10 @@ export default function SpringCalculator({ requestedBike = null }) {
                   <LineChart data={calc.curveData} margin={{ top: 22, right: 12, left: 0, bottom: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
                     <XAxis dataKey="sagMm" tickFormatter={(v) => `${v}mm`}
-                      tick={{ fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }} />
+                      tick={{ fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }} />
                     <YAxis domain={calc.yDomainClamped}
                       tickFormatter={(v) => `${Math.round(v * 0.2248)}lb`}
-                      tick={{ fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                      tick={{ fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }}
                       width={44} />
                     <RechartTooltip
                       contentStyle={{ background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'JetBrains Mono', fontSize: 11 }}
@@ -956,7 +956,7 @@ export default function SpringCalculator({ requestedBike = null }) {
                     />
                     <ReferenceLine x={Math.round(calc.userSag.wheelSagMm)}
                       stroke={zone.color} strokeDasharray="4 2"
-                      label={{ value: `sag · ${Math.round(calc.userSag.wheelSagPct * 100)}% wheel`, fill: zone.color, fontSize: 9, position: 'insideTopRight' }} />
+                      label={{ value: `sag · ${Math.round(calc.userSag.wheelSagPct * 100)}% wheel`, fill: zone.color, fontSize: 11, position: 'insideTopRight' }} />
                     <Line type="monotone" dataKey="force_neutral" dot={false}
                       stroke={!linkageId && !overridePreset ? zone.color : '#bbb'} strokeWidth={!linkageId && !overridePreset ? 2 : 1} strokeOpacity={!linkageId && !overridePreset ? 1 : 0.2} />
                     {LINKAGE_PRESETS.filter(p => CHART_PRESET_IDS.includes(p.id)).map(p => {
@@ -968,12 +968,12 @@ export default function SpringCalculator({ requestedBike = null }) {
                       <Line type="monotone" dataKey="force_active" dot={false}
                         stroke={BIKE_COLOR} strokeWidth={2} />
                     )}
-                    <Line type="monotone" dataKey="targetLine" stroke="#f0b429" strokeWidth={1.5} strokeDasharray="5 3" dot={false} />
+                    <Line type="monotone" dataKey="targetLine" stroke="#b45309" strokeWidth={1.5} strokeDasharray="5 3" dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
                 <div className="chart-legend">
                   <span><span className="dot" style={{ background: overridePreset ? BIKE_COLOR : !linkageId ? zone.color : activePreset?.color || zone.color }} /> Spring force</span>
-                  <span><span className="dot" style={{ background: '#f0b429' }} /> Rear load</span>
+                  <span><span className="dot" style={{ background: '#b45309' }} /> Rear load</span>
                 </div>
               </div>
 
@@ -986,11 +986,11 @@ export default function SpringCalculator({ requestedBike = null }) {
                   <LineChart data={calc.curveData} margin={{ top: 22, right: 12, left: 0, bottom: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
                     <XAxis dataKey="sagMm" tickFormatter={(v) => `${v}mm`}
-                      tick={{ fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }} />
+                      tick={{ fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }} />
                     <YAxis domain={calc.lrDomain}
                       tickFormatter={(v) => `${v.toFixed(1)}`}
-                      tick={{ fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }}
-                      label={{ value: 'LR', position: 'insideTopLeft', offset: 4, fill: '#8896aa', fontSize: 10 }}
+                      tick={{ fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      label={{ value: 'LR', position: 'insideTopLeft', offset: 4, fill: '#6b635c', fontSize: 11 }}
                       width={36} />
                     <RechartTooltip
                       contentStyle={{ background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'JetBrains Mono', fontSize: 11 }}
@@ -1003,7 +1003,7 @@ export default function SpringCalculator({ requestedBike = null }) {
                     />
                     <ReferenceLine x={Math.round(calc.userSag.wheelSagMm)}
                       stroke={zone.color} strokeDasharray="4 2"
-                      label={{ value: `sag · ${Math.round(calc.userSag.wheelSagPct * 100)}% wheel`, fill: zone.color, fontSize: 9, position: 'insideTopRight' }} />
+                      label={{ value: `sag · ${Math.round(calc.userSag.wheelSagPct * 100)}% wheel`, fill: zone.color, fontSize: 11, position: 'insideTopRight' }} />
                     <Line type="monotone" dataKey="lr_neutral" dot={false}
                       stroke={!linkageId && !overridePreset ? zone.color : '#bbb'} strokeWidth={!linkageId && !overridePreset ? 2 : 1} strokeOpacity={!linkageId && !overridePreset ? 1 : 0.2} />
                     {LINKAGE_PRESETS.filter(p => CHART_PRESET_IDS.includes(p.id)).map(p => {

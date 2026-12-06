@@ -35,8 +35,8 @@ const A = walther(15.3) + B * lg(K(40))
 const viscosity = (c) => 10 ** (10 ** (A - B * lg(K(c)))) - 0.7 // cSt
 const COLD = viscosity(T_AIR)
 
-const TEMP = '#e8743b'
-const OIL = '#3b82f6'
+const TEMP = '#c2410c'
+const OIL = '#1d4ed8'
 
 export default function HeatFade() {
   const [shock, setShock] = useState('air')

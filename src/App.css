@@ -54,7 +54,7 @@
 }
 .section-title { font-size: 19px; font-weight: 600; color: var(--text-bright); }
 .header-badge {
-  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
   color: #fff; padding: 3px 8px; border-radius: 3px;
   line-height: 1.4; display: inline-block; white-space: nowrap;
 }
@@ -175,7 +175,7 @@
 }
 .slider-hints {
   display: flex; justify-content: space-between;
-  font-size: 10px; color: var(--text-dim); margin-top: 4px; opacity: 0.7;
+  font-size: 11px; color: var(--text-dim); margin-top: 4px; opacity: 0.85;
 }
 .input-hint { font-size: 11px; color: var(--text-dim); margin-left: 4px; font-weight: 400; }
 
@@ -287,10 +287,10 @@
   height: 3px; border-radius: 2px; outline: none; cursor: pointer;
   background: linear-gradient(
     to right,
-    #8b5cf6 0%, #8b5cf6 25%,
-    #3b82f6 25%, #3b82f6 50%,
-    #00c97a 50%, #00c97a 75%,
-    #f0b429 75%, #f0b429 100%
+    #6d28d9 0%, #6d28d9 25%,
+    #1d4ed8 25%, #1d4ed8 50%,
+    #047857 50%, #047857 75%,
+    #b45309 75%, #b45309 100%
   );
 }
 /* In the compact layout the zone track above already shows colors — plain track here */
@@ -300,14 +300,14 @@
 .sag-slider::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 20px; height: 20px; border-radius: 50%;
-  background: var(--sag-color, #3b82f6);
+  background: var(--sag-color, #1d4ed8);
   border: 2px solid var(--bg2); cursor: pointer;
-  box-shadow: 0 0 0 2px var(--sag-color, #3b82f6);
+  box-shadow: 0 0 0 2px var(--sag-color, #1d4ed8);
   transition: background 0.2s, box-shadow 0.2s;
 }
 .sag-slider::-moz-range-thumb {
   width: 20px; height: 20px; border-radius: 50%;
-  background: var(--sag-color, #3b82f6);
+  background: var(--sag-color, #1d4ed8);
   border: 2px solid var(--bg2); cursor: pointer;
 }
 
@@ -360,8 +360,8 @@
 }
 .bike-select:hover { border-color: var(--text-dim); color: var(--text-bright); }
 .bike-select.bike-select-active {
-  color: #8b5cf6; border-color: #8b5cf6;
-  box-shadow: 0 0 0 1px #8b5cf6; font-weight: 600; background-color: var(--bg2);
+  color: #6d28d9; border-color: #6d28d9;
+  box-shadow: 0 0 0 1px #6d28d9; font-weight: 600; background-color: var(--bg2);
 }
 .lt-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .lt-name { color: var(--text-bright); }
@@ -435,7 +435,7 @@
 /* ── Tune divider ── */
 .tune-divider {
   display: flex; align-items: center; gap: 10px;
-  margin: 24px 0 4px; font-size: 10px; letter-spacing: 0.18em;
+  margin: 24px 0 4px; font-size: 11px; letter-spacing: 0.18em;
   text-transform: uppercase; color: var(--text-dim); opacity: 0.5;
 }
 .tune-divider::before, .tune-divider::after {
@@ -443,8 +443,8 @@
 }
 .tune-header {
   color: var(--text-dim) !important;
-  font-size: 10px !important;
-  opacity: 0.75;
+  font-size: 11px !important;
+  opacity: 1;
 }
 
 /* ── Bias presets ── */
@@ -481,7 +481,7 @@
 /* Results card title carries the share link on its right */
 .results-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .share-btn {
-  font-size: 10px; font-family: var(--font-mono); color: var(--text-dim);
+  font-size: 11px; font-family: var(--font-mono); color: var(--text-dim);
   background: none; border: 1px solid var(--border); border-radius: 4px;
   padding: 4px 10px; cursor: pointer; white-space: nowrap;
   letter-spacing: 0.05em; text-transform: uppercase;
@@ -493,7 +493,7 @@
 .spring-options { margin-top: 12px; }
 .spring-options-label {
   display: flex; align-items: center; gap: 4px;
-  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim);
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim);
   margin-bottom: 6px;
 }
 .spring-options-row {
@@ -529,7 +529,7 @@
   letter-spacing: 0; text-transform: none; opacity: 0.8; font-size: 11px;
 }
 .fold-tag {
-  font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--text-dim); border: 1px solid var(--border);
   border-radius: 3px; padding: 1px 5px; opacity: 0.8;
 }
@@ -542,7 +542,7 @@
   margin-top: 9px; font-size: 12px; color: var(--text-dim);
 }
 .fold-row label {
-  font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim);
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim);
 }
 .fold-input-wrap { display: inline-flex; align-items: center; gap: 4px; }
 .fold-input-wrap input {
@@ -555,11 +555,11 @@
 .fold-out { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
 .fold-out strong { color: var(--green); }
 .fold-warn {
-  font-size: 10.5px; color: #b4791a; margin-top: 8px; line-height: 1.5;
+  font-size: 11px; color: #a3650f; margin-top: 8px; line-height: 1.5;
   font-family: var(--font-mono);
 }
 
-.curve-source { font-size: 10px; font-family: var(--font-mono); margin-top: 4px; }
+.curve-source { font-size: 11px; font-family: var(--font-mono); margin-top: 4px; }
 
 /* ── Charts + live explainer ── */
 .calc-charts { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
@@ -570,7 +570,7 @@
   margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
 }
 .next-steps-label {
-  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim);
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim);
   margin-right: 4px;
 }
 .next-step {
@@ -580,7 +580,7 @@
 }
 a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
 .next-step-here { background: var(--text-bright); border-color: var(--text-bright); color: #f6f4f1; }
-.next-step-num { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+.next-step-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
 .next-step-here .next-step-num { color: #7cc79e; }
 .next-steps-note { flex-basis: 100%; font-size: 11px; color: var(--text-dim); }
 
@@ -726,7 +726,7 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
 .learn-pager-link:hover { border-color: var(--green); color: var(--text-bright); }
 .learn-pager-next { text-align: right; margin-left: auto; }
 .learn-pager-dir {
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--green);
 }
 .learn-pager-title { font-size: 13px; line-height: 1.4; }
@@ -748,14 +748,14 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
 }
 .learn-control-group { display: flex; flex-direction: column; gap: 6px; }
 .learn-control-label {
-  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--text-dim);
 }
 .learn-speed-slider { accent-color: var(--accent); cursor: pointer; height: 28px; width: 100%; }
 .learn-slider-ends {
   display: flex; justify-content: space-between;
-  font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase;
-  color: var(--text-dim); opacity: 0.6; margin-top: -2px;
+  font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-dim); opacity: 0.85; margin-top: -2px;
 }
 .learn-play-btn {
   font-family: var(--font-mono, monospace); font-size: 12px;
@@ -797,7 +797,7 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
 }
 .learn-readout-item { display: flex; flex-direction: column; gap: 2px; }
 .learn-readout-label {
-  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim);
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim);
 }
 .learn-readout-val {
   font-size: 22px; font-weight: 600; letter-spacing: -0.01em;
@@ -835,7 +835,7 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
   border-radius: 8px; padding: 14px 16px;
 }
 .clicker-group-title {
-  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--text-dim); margin-bottom: 12px;
 }
 .clicker-slider {
@@ -860,12 +860,12 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
 }
 .clicker-readout-name { font-size: 15px; font-weight: 600; color: var(--text-bright); }
 .clicker-readout-zone {
-  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--text-dim); margin-left: auto;
 }
 .clicker-readout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .clicker-readout-label {
-  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--text-dim); display: block; margin-bottom: 5px;
 }
 .clicker-readout-grid p { font-size: 12.5px; line-height: 1.55; color: var(--text-dim); margin: 0; }
@@ -938,10 +938,10 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
   text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
 }
 .compare-table thead th {
-  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--text-dim); vertical-align: bottom;
 }
-.compare-th-sub { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 10px; }
+.compare-th-sub { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 11px; }
 .compare-table tbody th { font-weight: 600; color: var(--text-bright); }
 .compare-table tbody th .compare-chip-dot { margin-right: 8px; vertical-align: middle; }
 .compare-table td { font-family: var(--font-mono); color: var(--text); }
@@ -1044,7 +1044,7 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
 .log-baseline { overflow-x: auto; margin-top: 12px; }
 .log-baseline table { border-collapse: collapse; width: 100%; min-width: 560px; }
 .log-baseline th {
-  font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--text-dim); text-align: left; padding: 0 6px 6px 0; white-space: nowrap;
 }
 .log-baseline tbody th { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--text-bright); font-weight: 600; padding-right: 10px; }
@@ -1082,7 +1082,7 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
   .log-baseline tbody, .log-baseline td { display: block; padding: 0; }
   .log-baseline tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   .log-baseline tbody th { grid-column: 1 / -1; padding: 0; }
-  .log-cell-label { display: block; font-size: 10px; letter-spacing: 0.04em; color: var(--text-dim); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-cell-label { display: block; font-size: 11px; letter-spacing: 0.04em; color: var(--text-dim); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .log-form .calc-input { flex-basis: 100%; }
   /* Fold headers: keep the title on one line and drop the hint beneath it */
   .fold-head { flex-wrap: wrap; }
@@ -1111,7 +1111,7 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
 .bias-load { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
 .refine-block + .fold-block, .refine-block ~ .fold-block { margin-top: 18px; }
 .refine-block .fold-block { margin-top: 16px; }
-.lt-mod { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); margin-left: 2px; }
+.lt-mod { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-left: 2px; }
 
 /* ── Calculator: the answer, what to buy, and what it assumed ── */
 .buy-line { font-size: 13px; color: var(--text); margin-top: 10px; line-height: 1.5; }

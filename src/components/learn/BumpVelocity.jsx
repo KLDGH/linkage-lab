@@ -79,7 +79,7 @@ function buildTrace(shape, w, R, speedKmh) {
   return data
 }
 
-const TICK = { fill: '#8896aa', fontSize: 10, fontFamily: 'JetBrains Mono' }
+const TICK = { fill: '#6b635c', fontSize: 11, fontFamily: 'JetBrains Mono' }
 const TT = { background: 'var(--bg2)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'JetBrains Mono', fontSize: 11 }
 
 const DURATION = 5800 // ms playback (slowed so you can watch)
@@ -152,7 +152,7 @@ export default function BumpVelocity() {
   const cy = worldH - (cur.pos + R)
   const compressing = cur.vel >= 0
   const moving = Math.abs(cur.vel) >= 0.05
-  const velColor = !moving ? 'var(--text-dim)' : compressing ? '#3b82f6' : '#f0b429'
+  const velColor = !moving ? 'var(--text-dim)' : compressing ? '#1d4ed8' : '#b45309'
 
   return (
     <div className="learn-body">
@@ -197,8 +197,8 @@ export default function BumpVelocity() {
           <svg viewBox={`0 0 ${worldW} ${worldH}`} preserveAspectRatio="xMidYMid meet" className="learn-svg">
             {/* flat-ground reference (where the wheel center sits with no bump) */}
             <line x1={0} y1={worldH - R} x2={worldW} y2={worldH - R}
-              stroke="#8896aa" strokeDasharray="7 5" strokeWidth={1.5} strokeOpacity={0.85} />
-            <text x={8} y={worldH - R - 7} fill="#8896aa" fontSize={12} fontFamily="JetBrains Mono">
+              stroke="#6b635c" strokeDasharray="7 5" strokeWidth={1.5} strokeOpacity={0.85} />
+            <text x={8} y={worldH - R - 7} fill="#6b635c" fontSize={12} fontFamily="JetBrains Mono">
               rest height (flat ground)
             </text>
             {/* ground + bump */}
@@ -234,11 +234,11 @@ export default function BumpVelocity() {
         <div className="learn-peaks">
           <span className="learn-peak">
             Peak compression velocity:&nbsp;
-            <strong style={{ color: '#3b82f6' }}>{peakComp.toFixed(2)} m/s</strong>
+            <strong style={{ color: '#1d4ed8' }}>{peakComp.toFixed(2)} m/s</strong>
           </span>
           <span className="learn-peak">
             Peak rebound velocity:&nbsp;
-            <strong style={{ color: '#f0b429' }}>{peakReb.toFixed(2)} m/s</strong>
+            <strong style={{ color: '#b45309' }}>{peakReb.toFixed(2)} m/s</strong>
           </span>
           <span className="learn-peak learn-peak-hint">Rigid wheel rolling over a fixed 65 mm bump; the wheel center follows the bump envelope.</span>
         </div>
@@ -253,13 +253,13 @@ export default function BumpVelocity() {
               <LineChart data={data} margin={{ top: 14, right: 12, left: 0, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
                 <XAxis dataKey="t" tickFormatter={(v) => `${Math.round(v)}`} tick={TICK}
-                  label={{ value: 'time (ms)', position: 'insideBottom', offset: -4, fill: '#8896aa', fontSize: 9 }} />
+                  label={{ value: 'time (ms)', position: 'insideBottom', offset: -4, fill: '#6b635c', fontSize: 11 }} />
                 <YAxis tickFormatter={(v) => `${Math.round(v)}`} tick={TICK} width={34}
-                  label={{ value: 'mm', position: 'insideTopLeft', offset: 2, fill: '#8896aa', fontSize: 9 }} />
+                  label={{ value: 'mm', position: 'insideTopLeft', offset: 2, fill: '#6b635c', fontSize: 11 }} />
                 <RechartTooltip contentStyle={TT}
                   formatter={(v) => [`${v} mm`, 'Compression']} labelFormatter={(l) => `${l} ms`} />
                 <ReferenceLine x={cur.t} stroke="var(--text-dim)" strokeWidth={1} />
-                <Line type="monotone" dataKey="pos" stroke="#3b82f6" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <Line type="monotone" dataKey="pos" stroke="#1d4ed8" strokeWidth={2} dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -269,9 +269,9 @@ export default function BumpVelocity() {
               <LineChart data={data} margin={{ top: 14, right: 12, left: 0, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e8e4de" />
                 <XAxis dataKey="t" tickFormatter={(v) => `${Math.round(v)}`} tick={TICK}
-                  label={{ value: 'time (ms)', position: 'insideBottom', offset: -4, fill: '#8896aa', fontSize: 9 }} />
+                  label={{ value: 'time (ms)', position: 'insideBottom', offset: -4, fill: '#6b635c', fontSize: 11 }} />
                 <YAxis domain={[-velMax * 1.1, velMax * 1.1]} tickFormatter={(v) => v.toFixed(1)} tick={TICK} width={34}
-                  label={{ value: 'm/s', position: 'insideTopLeft', offset: 2, fill: '#8896aa', fontSize: 9 }} />
+                  label={{ value: 'm/s', position: 'insideTopLeft', offset: 2, fill: '#6b635c', fontSize: 11 }} />
                 <RechartTooltip contentStyle={TT}
                   formatter={(v) => [`${v} m/s`, v >= 0 ? 'Compressing' : 'Rebounding']} labelFormatter={(l) => `${l} ms`} />
                 <ReferenceLine y={0} stroke="#a89f92" strokeWidth={1} />
