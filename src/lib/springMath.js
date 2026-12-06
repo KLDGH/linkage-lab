@@ -154,10 +154,4 @@ export function sagForRate(kNmm, wheelForceN, preset, customProg, geoLR, wheelTr
   return d
 }
 
-// LR at the point where the shock has moved shockMm, for reading measured sag.
-export function lrAtShockMm(shockMm, preset, customProg, geoLR, wheelTravel, shockStroke) {
-  const wheelMm = wheelDispFromShockSag(shockMm / shockStroke, preset, customProg, geoLR, wheelTravel, shockStroke)
-  return { lr: lrAtTravelFrac(wheelMm / wheelTravel, preset, customProg, geoLR), wheelMm }
-}
-
 export const lbinToNmm = (lbin) => lbin / 5.71015

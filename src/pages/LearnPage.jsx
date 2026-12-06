@@ -71,7 +71,7 @@ const CHAPTERS = [
         title: 'Measuring sag',
         short: 'Measuring sag',
         subtitle: 'How to read sag at the shock, and why one reading isn\'t enough.',
-        related: { to: '/', text: 'Put your midpoint reading into the calculator\'s measured-sag check to size the spring from your real load.', cta: 'Check your sag' },
+        related: { to: '/', text: 'Set your target sag in the calculator to find the spring that gets you there.', cta: 'Find your spring rate' },
         Component: MeasuringSag,
       },
     ],

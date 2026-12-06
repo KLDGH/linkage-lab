@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
   leverageRatio, nmmToLbin, lbinToNmm, G,
-  lrAtTravelFrac, effectiveStroke, resolveSag, computeForceCurve, sagForRate, lrAtShockMm,
+  lrAtTravelFrac, effectiveStroke, resolveSag, computeForceCurve, sagForRate,
 } from '../lib/springMath'
 import { LINKAGE_PRESETS, getLrAtTravel, averageLr } from '../lib/linkagePresets'
 import { BIKE_PRESETS } from '../lib/bikePresets'
@@ -308,11 +308,6 @@ export default function SpringCalculator({ requestedBike = null }) {
   const [preloadOpen, setPreloadOpen] = useState(!!initial.preloadMm) // collapsed unless a shared link sets preload
   const [progOpen, setProgOpen] = useState(initial.customProg != null || !!initial.curve) // same for the custom curve
   const [shareStatus, setShareStatus] = useState('idle') // idle | copied
-  // "Check your measured sag": the rider's current spring and o-ring reading
-  const [checkOpen, setCheckOpen] = useState(false)
-  const [checkSpring, setCheckSpring] = useState('')
-  const [checkSagMm, setCheckSagMm] = useState('')
-  const [checkPreload, setCheckPreload] = useState('')
 
   // A user-entered 3-point leverage curve becomes a preset with points at
   // 0/50/100% travel, used at the magnitudes entered (see lrAtTravelFrac).
@@ -530,27 +525,6 @@ export default function SpringCalculator({ requestedBike = null }) {
   const activePreset = LINKAGE_PRESETS.find((p) => p.id === linkageId)
   const biasZone = getBiasZone(vals.rearPct)
 
-  // ── Check your measured sag ──
-  // Works backwards from an o-ring reading. The spring force at that sag,
-  // divided by the leverage ratio there, is the load actually on the rear
-  // wheel, which replaces the rear-weight-bias guess with a measurement.
-  // From that load we size the spring for the rider's target sag.
-  const check = useMemo(() => {
-    const rate = parseFloat(checkSpring), d = parseFloat(checkSagMm)
-    const p = parseFloat(checkPreload) || 0
-    if (!(rate > 0) || !(d > 0) || !calc.geoLR || !calc.effStroke || !calc.userSag.shockSagMm) return null
-    if (d >= calc.effStroke) return { error: `That's past the full ${calc.effStroke.toFixed(1)} mm of shock stroke.` }
-    const { lr } = lrAtShockMm(d, calc.preset, calc.effProg, calc.geoLR, vals.wheelTravel, calc.effStroke)
-    const wheelForceN = (lbinToNmm(rate) * (d + p)) / lr
-    const bias = wheelForceN / G / vals.riderWeightKg
-    const recLbin = nmmToLbin((wheelForceN * calc.lrAtSag) / calc.userSag.shockSagMm)
-    return {
-      rate, measuredPct: d / calc.effStroke, wheelForceN, bias, recLbin,
-      recStock: Math.round(recLbin / 25) * 25,
-      plausible: bias >= 0.5 && bias <= 0.82,
-    }
-  }, [checkSpring, checkSagMm, checkPreload, calc, vals.wheelTravel, vals.riderWeightKg])
-
   // ── Mobile result bar ──
   // On a phone the inputs stack above the result, so while you're adjusting
   // inputs the answer is off-screen. A fixed bar shows it until the real
@@ -583,7 +557,6 @@ export default function SpringCalculator({ requestedBike = null }) {
 
   const sagLabel = `${sagMode} sag`
   const targetPct = Math.round(sagPct * 100)
-  const pct0 = (x) => Math.round(x * 100)
   const pct1 = (x) => (x * 100).toFixed(1)
   const hasCurve = !!(linkageId || customProg !== null || overridePreset)
   const typeLabel = (id) => SUSPENSION_TYPES.find((t) => t.presetId === id)?.label
@@ -901,70 +874,6 @@ export default function SpringCalculator({ requestedBike = null }) {
                   </span>
                 ))}
               </div>
-            )}
-
-            {/* ── Already running a coil: size the spring from its measured sag ── */}
-            {calc.lbin && (
-          <div className="fold-block">
-            <div className="fold-head-row">
-              <button type="button" className="fold-head" onClick={() => setCheckOpen((o) => !o)} aria-expanded={checkOpen}>
-                <Chevron open={checkOpen} />
-                Check your current spring
-              </button>
-            </div>
-          {checkOpen && (
-            <>
-              <div className="fold-suggest">Enter the spring on your bike now and the sag at the shock o-ring once the bike settles. Your real rear load sets the spring you actually need.</div>
-              <div className="measure-grid">
-                <label htmlFor="check-spring">Your spring</label>
-                <div className="fold-input-wrap">
-                  <input id="check-spring" type="number" inputMode="numeric" step={25} placeholder={nearestStock ?? ''}
-                    value={checkSpring} onChange={(e) => setCheckSpring(e.target.value)} />
-                  <span className="fold-unit">lb/in</span>
-                </div>
-                <label htmlFor="check-sag">Measured sag</label>
-                <div className="fold-input-wrap">
-                  <input id="check-sag" type="number" inputMode="decimal" step={0.5} placeholder="mm"
-                    value={checkSagMm} onChange={(e) => setCheckSagMm(e.target.value)} />
-                  <span className="fold-unit">mm</span>
-                </div>
-                <label htmlFor="check-preload">Preload</label>
-                <div className="fold-input-wrap">
-                  <input id="check-preload" type="number" inputMode="decimal" step={0.5} placeholder="0"
-                    value={checkPreload} onChange={(e) => setCheckPreload(e.target.value)} />
-                  <span className="fold-unit">mm</span>
-                </div>
-              </div>
-              {check?.error && <div className="fold-warn">{check.error}</div>}
-              {check && !check.error && (() => {
-                const steps = Math.round((check.recStock - check.rate) / 25)
-                const onTarget = Math.abs(check.recLbin - check.rate) < 12.5
-                const biasPct = pct0(check.bias)
-                return (
-                  <>
-                    <div className="fold-suggest">
-                      {onTarget
-                        ? <>Your {check.rate} lb/in is right for {targetPct}% {sagLabel}.</>
-                        : <>For {targetPct}% {sagLabel} you want <strong>{Math.round(check.recLbin)} lb/in</strong>: a{' '}
-                            <strong>{check.recStock}</strong>{steps !== 0 ? ` (${Math.abs(steps)} size${Math.abs(steps) > 1 ? 's' : ''} ${steps > 0 ? 'stiffer' : 'softer'})` : ''}.</>}{' '}
-                      Your {check.rate} sits at {pct1(check.measuredPct)}% shock sag now, which means
-                      about {weightOut(check.wheelForceN / G)} on the rear, {biasPct}% of your weight{biasPct !== vals.rearPct ? ` (the slider says ${vals.rearPct}%)` : ''}.
-                    </div>
-                    {!check.plausible && (
-                      <div className="fold-warn">That's well outside the usual 55–75% rear bias. Re-check the reading, your rider weight, and the spring's stamped rate.</div>
-                    )}
-                    {check.plausible && biasPct !== vals.rearPct && (
-                      <button type="button" className="fold-apply"
-                        onClick={() => set('rearPct')(Math.min(BIAS_MAX, Math.max(BIAS_MIN, biasPct)))}>
-                        Set the slider to {biasPct}%
-                      </button>
-                    )}
-                  </>
-                )
-              })()}
-            </>
-          )}
-          </div>
             )}
 
             {/* ── Preload fine-tune (optional layer on top of the sag-anchored rate) ── */}
