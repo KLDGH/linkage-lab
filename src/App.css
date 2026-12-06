@@ -569,13 +569,6 @@
 
 /* ── Charts + live explainer ── */
 .calc-charts { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
-.calc-explainer {
-  margin-top: 18px; padding: 12px 14px; border-radius: 6px; border: 1px solid var(--border);
-  font-size: 12px; line-height: 1.7; color: var(--text-dim);
-}
-.calc-explainer p { margin: 0; }
-.calc-explainer p + p { margin-top: 8px; }
-.calc-explainer-title { font-weight: 600; color: var(--text-bright); margin-bottom: 6px; }
 
 /* ── Setup-order links at the foot of the calculator ── */
 .next-steps {
@@ -1104,3 +1097,32 @@ a.next-step:hover { border-color: var(--green); color: var(--text-bright); }
   .big-rate-num { font-size: 26px; }
   .big-rate-divider { margin: 0; }
 }
+
+/* ── Tools: calculator and comparison as tabs ── */
+.tool-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+.tool-tab {
+  font: inherit; font-size: 13px; padding: 9px 16px; cursor: pointer;
+  color: var(--text-dim); background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+.tool-tab:hover { color: var(--text-bright); border-color: var(--text-dim); }
+.tool-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tool-tab-active, .tool-tab-active:hover { background: var(--text-bright); border-color: var(--text-bright); color: #f6f4f1; font-weight: 600; }
+
+/* ── Calculator: inputs ordered by how easy they are to answer ── */
+.input-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.input-pair .calc-input { min-width: 0; }
+.refine-block { margin-bottom: 14px; }
+.refine-label { font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+.bias-load { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+.refine-block + .fold-block, .refine-block ~ .fold-block { margin-top: 18px; }
+.refine-block .fold-block { margin-top: 16px; }
+.lt-mod { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); margin-left: 2px; }
+
+/* ── Calculator: the answer, what to buy, and what it assumed ── */
+.buy-line { font-size: 13px; color: var(--text); margin-top: 10px; line-height: 1.5; }
+.buy-line strong { color: var(--text-bright); font-family: var(--font-mono); }
+.chart-note { font-size: 12px; color: var(--text-dim); line-height: 1.55; margin: 6px 0 0; }
+.measure-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 12px; }
+.measure-grid label { font-size: 12px; color: var(--text-dim); }
+.measure-grid .fold-input-wrap input { width: 80px; }

@@ -32,12 +32,15 @@ const SAG_ZONES = [
 const BIAS_MIN = 45
 const BIAS_MAX = 80
 
+// Rear bias follows riding position, so the slider reads in riding styles.
 const BIAS_ZONES = [
   { id: 'xc',     label: 'XC',     min: 45, max: 58, color: '#8b5cf6' },
   { id: 'trail',  label: 'Trail',  min: 58, max: 65, color: '#3b82f6' },
   { id: 'enduro', label: 'Enduro', min: 65, max: 71, color: '#00c97a' },
   { id: 'dh',     label: 'DH',     min: 71, max: 80, color: '#f0b429' },
 ]
+const getBiasZone = (pct) => BIAS_ZONES.find((z) => pct < z.max) || BIAS_ZONES[3]
+
 
 const CHART_PRESET_IDS = ['dwlink', 'horst', 'vpp', 'highpivot']
 
@@ -76,13 +79,6 @@ const SUSPENSION_TYPES = [
 ]
 
 const fmtPct = (mod) => `${mod >= 1 ? '+' : ''}${((mod - 1) * 100).toFixed(1)}%`
-
-function getBiasZone(pct) {
-  if (pct < 58) return BIAS_ZONES[0]
-  if (pct < 65) return BIAS_ZONES[1]
-  if (pct < 71) return BIAS_ZONES[2]
-  return BIAS_ZONES[3]
-}
 
 function getSagZone(pct) {
   const p = pct * 100
@@ -308,9 +304,6 @@ export default function SpringCalculator({ requestedBike = null }) {
   const [customProg, setCustomProg] = useState(initial.customProg ?? null) // null = follow preset
   const [curveInput, setCurveInput] = useState(initial.curve ?? { start: '', mid: '', end: '' })
   const [bikeId, setBikeId] = useState(initial.bikeId ?? null) // measured bike preset
-  // Two ways in: a linkage type plus your own numbers, or a measured bike.
-  // Linkage type is the default; only a link that names a bike opens on bikes.
-  const [setupMode, setSetupMode] = useState(() => (initial.bikeId ? 'bike' : 'type'))
   const [preloadMm, setPreloadMm] = useState(initial.preloadMm ?? 0) // optional preload fine-tune
   const [preloadOpen, setPreloadOpen] = useState(!!initial.preloadMm) // collapsed unless a shared link sets preload
   const [progOpen, setProgOpen] = useState(initial.customProg != null || !!initial.curve) // same for the custom curve
@@ -343,12 +336,11 @@ export default function SpringCalculator({ requestedBike = null }) {
   }
 
   // Selecting a bike loads its measured curve and fills travel/stroke from
-  // its spec; selecting the empty option returns to the geometric baseline.
+  // its spec; the empty option hands the curve back to the linkage types.
   const selectBike = (id) => {
     const bike = BIKE_PRESETS.find((bk) => bk.id === id)
     setBikeId(bike ? bike.id : null)
     if (bike) {
-      setSetupMode('bike')
       setVals((prev) => ({ ...prev, wheelTravel: bike.travel, shockStroke: bike.stroke }))
       setLinkageId(null)
       setCustomProg(null)
@@ -363,25 +355,15 @@ export default function SpringCalculator({ requestedBike = null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedBike])
 
-  // Switching paths clears the other path's choices, so what's shown is
-  // always what's being computed. Travel and stroke carry over.
-  const chooseMode = (mode) => {
-    if (mode === setupMode) return
-    setSetupMode(mode)
-    if (mode === 'type') setBikeId(null)
-    else { setLinkageId(null); setCustomProg(null); clearCurve() }
-  }
-
   const set = (k) => (v) => setVals((p) => ({ ...p, [k]: v }))
   const displayWeight = (kg) => weightLbs ? Math.round(kg * 2.20462 * 10) / 10 : Math.round(kg * 10) / 10
   const toKg = (v) => weightLbs ? v / 2.20462 : v
-  const wUnit = weightLbs ? 'lbs' : 'kg'
 
   // Sync state → URL (debounced so dragging sliders doesn't spam history)
   useEffect(() => {
     const id = setTimeout(() => {
       const query = stateToQuery({ vals, sagPct, sagMode, linkageId, customProg, customPreset, bikeId, preloadMm, weightLbs })
-      window.history.replaceState(null, '', `${window.location.pathname}?${query}`)
+      window.history.replaceState(null, '', `${window.location.pathname}?${query}${window.location.hash}`)
     }, 200)
     return () => clearTimeout(id)
   }, [vals, sagPct, sagMode, linkageId, customProg, customPreset, bikeId, preloadMm, weightLbs])
@@ -545,8 +527,8 @@ export default function SpringCalculator({ requestedBike = null }) {
 
   // Zone is always classified against shock sag conventions (XC/Trail/Enduro/DH)
   const zone = getSagZone(calc.userSag.shockSagPct)
-  const biasZone = getBiasZone(vals.rearPct)
   const activePreset = LINKAGE_PRESETS.find((p) => p.id === linkageId)
+  const biasZone = getBiasZone(vals.rearPct)
 
   // ── Check your measured sag ──
   // Works backwards from an o-ring reading. The spring force at that sag,
@@ -591,12 +573,19 @@ export default function SpringCalculator({ requestedBike = null }) {
   const showBar = inputsVisible && !rateVisible && !!calc.lbin
 
   const nearestStock = calc.lbin ? Math.round(calc.lbin / 25) * 25 : null
+  // The stock springs either side of the exact rate, with the sag each gives
+  const buy = !calc.lbin ? [] : Math.abs(calc.lbin - nearestStock) < 0.5
+    ? calc.springOptions.filter((o) => o.rate === nearestStock)
+    : [
+        calc.springOptions.filter((o) => o.rate < calc.lbin).at(-1),
+        calc.springOptions.find((o) => o.rate > calc.lbin),
+      ].filter(Boolean)
+
   const sagLabel = `${sagMode} sag`
   const targetPct = Math.round(sagPct * 100)
   const pct0 = (x) => Math.round(x * 100)
   const pct1 = (x) => (x * 100).toFixed(1)
   const hasCurve = !!(linkageId || customProg !== null || overridePreset)
-  const curveColor = activeBike ? BIKE_COLOR : activePreset?.color || zone.color
   const typeLabel = (id) => SUSPENSION_TYPES.find((t) => t.presetId === id)?.label
   const bikeProg = (bk) => Math.round(((bk.points[0].lr - bk.points.at(-1).lr) / bk.points[0].lr) * 100)
   const weightOut = (kg) => (weightLbs ? `${Math.round(kg * 2.20462)} lb` : `${Math.round(kg)} kg`)
@@ -616,130 +605,62 @@ export default function SpringCalculator({ requestedBike = null }) {
         <div className="calc-inputs card" ref={inputsRef}>
           <div className="card-title">Inputs</div>
 
-          {/* ── Start from a linkage type plus your own numbers, or a measured bike ── */}
-          <div className="setup-toggle" role="group" aria-label="Start from">
-            <button type="button" aria-pressed={setupMode === 'type'}
-              className={`setup-toggle-btn${setupMode === 'type' ? ' setup-toggle-on' : ''}`}
-              onClick={() => chooseMode('type')}>Linkage type</button>
-            <span className="setup-toggle-or" aria-hidden="true">or</span>
-            <button type="button" aria-pressed={setupMode === 'bike'}
-              className={`setup-toggle-btn${setupMode === 'bike' ? ' setup-toggle-on' : ''}`}
-              onClick={() => chooseMode('bike')}>Your bike</button>
+          {/* ── Bike: pick one to fill travel, stroke and the curve, or type your own ── */}
+          <select
+            className={`bike-select bike-select-full ${activeBike ? 'bike-select-active' : ''}`}
+            value={bikeId ?? ''}
+            onChange={(e) => selectBike(e.target.value)}
+            aria-label="Bike"
+          >
+            <option value="">Your bike (optional)…</option>
+            {BIKE_PRESETS.map((bk) => (
+              <option key={bk.id} value={bk.id}>{bk.name}</option>
+            ))}
+          </select>
+          <div className="bike-note">
+            {activeBike
+              ? <>{activeBike.year} model · measured curve, {bikeProg(activeBike)}% progression.</>
+              : <>Not listed? Enter travel and stroke, or{' '}
+                  <a className="bike-request" href="mailto:hello@solitairedynamics.com?subject=Bike%20request%20for%20the%20spring%20calculator">request it</a>.</>}
           </div>
 
-          {setupMode === 'bike' && (
-            <>
-              <select
-                className={`bike-select bike-select-full ${activeBike ? 'bike-select-active' : ''}`}
-                value={bikeId ?? ''}
-                onChange={(e) => selectBike(e.target.value)}
-                aria-label="Bike"
-              >
-                <option value="">Choose your bike…</option>
-                {BIKE_PRESETS.map((bk) => (
-                  <option key={bk.id} value={bk.id}>{bk.name}</option>
-                ))}
-              </select>
-              <div className="bike-note">
-                {activeBike
-                  ? <>{activeBike.year} model · measured curve, {bikeProg(activeBike)}% progression.</>
-                  : <>{BIKE_PRESETS.length} measured bikes so far. Not listed? Start from a{' '}
-                      <button type="button" className="link-btn" onClick={() => chooseMode('type')}>linkage type</button>, or{' '}
-                      <a className="bike-request" href="mailto:hello@solitairedynamics.com?subject=Bike%20request%20for%20the%20spring%20calculator">request it</a>.</>}
-              </div>
-            </>
-          )}
-
-          {setupMode === 'type' && (
-            <>
-              <div className="linkage-tabs">
-                <Tip text="Raw travel ÷ stroke, no linkage correction. The same assumption Fox and MRP calculators make. Use it if you don't know your bike's layout." width={280}>
-                  <button
-                    type="button"
-                    className={`linkage-tab ${!hasCurve ? 'linkage-tab-active' : ''}`}
-                    onClick={() => { setLinkageId(null); setCustomProg(null); clearCurve() }}
-                  >
-                    <span className="lt-dot" style={{ background: 'var(--text-dim)' }} />
-                    <span className="lt-name">Geometric</span>
-                  </button>
-                </Tip>
-                {SUSPENSION_TYPES.map((type) => {
-                  const p = LINKAGE_PRESETS.find((pr) => pr.id === type.presetId)
-                  if (!p) return null
-                  const active = linkageId === p.id
-                  return (
-                    <Tip key={p.id} text={typeTip(type, p)} width={300}>
-                      <button
-                        type="button"
-                        className={`linkage-tab ${active ? 'linkage-tab-active' : ''}`}
-                        style={active ? { borderColor: p.color, boxShadow: `0 0 0 1px ${p.color}` } : {}}
-                        onClick={() => { setLinkageId(active ? null : p.id); setCustomProg(null); clearCurve() }}
-                      >
-                        <span className="lt-dot" style={{ background: p.color }} />
-                        <span className="lt-name" style={active ? { color: p.color } : {}}>{type.label}</span>
-                      </button>
-                    </Tip>
-                  )
-                })}
-              </div>
-              {/* Always says what the current choice means, so the Geometric default is never a mystery */}
-              <div className="bike-note">
-                {customPreset
-                  ? <>Using your 3-point curve below.</>
-                  : customProg !== null
-                    ? <>Using your {customProg}% progression below, linear model.</>
-                    : activePreset
-                      ? <>{typeLabel(activePreset.id)}: curve shape from the measured {activePreset.bike.name}, {fmtPct(calc.typeMods[activePreset.id] ?? 1)} at your sag.</>
-                      : <>Geometric: no linkage correction, just travel ÷ stroke, the same as Fox and MRP's calculators. Pick a type to correct for your bike's curve.</>}
-              </div>
-            </>
-          )}
-
-          <InputField
-            label="Wheel Travel"
-            tip="Total rear wheel travel from full extension to full compression. Found in your bike's spec sheet."
-            value={vals.wheelTravel} onChange={set('wheelTravel')} unit="mm" min={50} max={300} step={5}
-          />
-          <InputField
-            label="Shock Stroke"
-            tip="How far the shock shaft travels. Usually printed on the shock body (e.g. '55mm'). Not the same as eye-to-eye length."
-            value={vals.shockStroke} onChange={set('shockStroke')} unit="mm" min={20} max={120} step={0.5}
-            dim={!!customPreset}
-          />
-
-          {/* ── Rider ── */}
-          <div className="input-group-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
-            <span>Rider</span>
-            <div className="unit-pill">
-              <button className={`unit-pill-btn ${!weightLbs ? 'unit-pill-active' : ''}`} onClick={() => setWeightLbs(false)}>kg</button>
-              <button className={`unit-pill-btn ${weightLbs ? 'unit-pill-active' : ''}`} onClick={() => setWeightLbs(true)}>lbs</button>
-            </div>
+          <div className="input-pair">
+            <InputField
+              label="Wheel travel"
+              value={vals.wheelTravel} onChange={set('wheelTravel')} unit="mm" min={50} max={300} step={5}
+            />
+            <InputField
+              label="Shock stroke"
+              tip="How far the shock shaft travels. Usually printed on the shock body (e.g. '55mm'). Not the same as eye-to-eye length."
+              value={vals.shockStroke} onChange={set('shockStroke')} unit="mm" min={20} max={120} step={0.5}
+              dim={!!customPreset}
+            />
           </div>
+
           <InputField
-            label="Rider + Gear"
+            label="Rider + gear"
             tip="Your body weight plus riding gear. Add ~2-3 kg / 5 lbs for helmet, pads, pack, shoes. E-bike: add about 14 kg / 30 lbs for the extra weight. On a normal bike, the bike's weight and a little preload roughly cancel out."
             value={displayWeight(vals.riderWeightKg)}
             onChange={(v) => set('riderWeightKg')(toKg(v))}
-            unit={wUnit} min={weightLbs ? 66 : 30} max={weightLbs ? 440 : 200} step={weightLbs ? 1 : 0.5}
+            unit={
+              <span className="unit-pill">
+                <button type="button" className={`unit-pill-btn ${!weightLbs ? 'unit-pill-active' : ''}`} onClick={() => setWeightLbs(false)}>kg</button>
+                <button type="button" className={`unit-pill-btn ${weightLbs ? 'unit-pill-active' : ''}`} onClick={() => setWeightLbs(true)}>lbs</button>
+              </span>
+            }
+            min={weightLbs ? 66 : 30} max={weightLbs ? 440 : 200} step={weightLbs ? 1 : 0.5}
           />
 
-          {/* ── Tune divider ── */}
-          <div className="tune-divider">
-            <span>Refine</span>
-          </div>
-
-          {/* Sag — compact inline */}
+          {/* ── Target sag ── */}
           <div className="input-group-header tune-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>
-              Target Sag
-              <InfoIcon text={`Sag is how much your suspension compresses under your weight alone. By default measured at the shock o-ring (the universal convention). Toggle to wheel sag if you want to target a specific wheel-travel position — useful for cross-bike comparisons where progression differs.\n\nCoil shocks are typically run at 25-33% shock sag. On a progressive bike that corresponds to a few % more at the wheel.`} width={290} />
+              Target sag
+              <InfoIcon text={`How far your suspension sits into its travel under your weight. Measured at the shock o-ring by default, the usual convention. Coil shocks typically run 25-33% shock sag.\n\nSwitch to wheel to target a point in the wheel travel instead; the slider converts so your actual sag stays put.`} width={290} />
             </span>
-            <Tip text={`Choose how the slider value is measured:\n\n• Shock — sag as % of shock stroke (the universal convention; what Fox, RockShox, and frame manufacturers reference)\n• Wheel — sag as % of wheel travel (a position-based reference, useful for comparing across bikes with different progression)\n\nOn most bikes the two are within a few % of each other. Switching modes converts the slider value so your physical sag position stays the same.`} width={300}>
-              <div className="unit-pill">
-                <button className={`unit-pill-btn ${sagMode === 'shock' ? 'unit-pill-active' : ''}`} onClick={() => switchSagMode('shock')}>shock</button>
-                <button className={`unit-pill-btn ${sagMode === 'wheel' ? 'unit-pill-active' : ''}`} onClick={() => switchSagMode('wheel')}>wheel</button>
-              </div>
-            </Tip>
+            <div className="unit-pill">
+              <button type="button" className={`unit-pill-btn ${sagMode === 'shock' ? 'unit-pill-active' : ''}`} onClick={() => switchSagMode('shock')}>shock</button>
+              <button type="button" className={`unit-pill-btn ${sagMode === 'wheel' ? 'unit-pill-active' : ''}`} onClick={() => switchSagMode('wheel')}>wheel</button>
+            </div>
           </div>
           <div className="sag-compact">
             <div className="sag-compact-top">
@@ -763,6 +684,7 @@ export default function SpringCalculator({ requestedBike = null }) {
               value={Math.round(sagPct * 100)}
               onChange={(e) => setSagPct(parseInt(e.target.value) / 100)}
               className="sag-slider" style={{ '--sag-color': zone.color }}
+              aria-label="Target sag"
             />
             <div className="sag-zone-labels">
               {SAG_ZONES.map((z) => (
@@ -775,117 +697,176 @@ export default function SpringCalculator({ requestedBike = null }) {
             </div>
           </div>
 
-
-          {/* Rear weight bias */}
-          <div className="input-group-header tune-header">
-            Rear Weight Bias
-            <InfoIcon text={`How much of your body weight loads the rear wheel. Depends on riding position and bike geometry.\n\nMost calculators (Fox, TF Tuned) assume 60-65% implicitly. Slack enduro bikes push this to 68-75% because the geometry shifts your mass rearward.`} width={280} />
-          </div>
-          <div className="sag-compact">
-            <div className="sag-compact-top">
-              <span className="sag-compact-val" style={{ color: biasZone.color }}>{vals.rearPct}%</span>
-              <span className="sag-compact-zone" style={{ color: biasZone.color }}>{biasZone.label}</span>
-            </div>
-            <div className="sag-track-wrap">
-              {BIAS_ZONES.map((z) => (
-                <div key={z.id} className="sag-seg" style={{
-                  left: `${(z.min - BIAS_MIN) / (BIAS_MAX - BIAS_MIN) * 100}%`,
-                  width: `${(z.max - z.min) / (BIAS_MAX - BIAS_MIN) * 100}%`,
-                  background: z.color, opacity: biasZone.id === z.id ? 0.4 : 0.13,
-                }} />
-              ))}
-            </div>
-            <input
-              type="range" min={BIAS_MIN} max={BIAS_MAX} step={1}
-              value={vals.rearPct}
-              onChange={(e) => set('rearPct')(parseInt(e.target.value))}
-              className="sag-slider" style={{ '--sag-color': biasZone.color }}
-            />
-            <div className="sag-zone-labels">
-              {BIAS_ZONES.map((z) => (
-                <span key={z.id} style={{
-                  left: `${(z.min - BIAS_MIN) / (BIAS_MAX - BIAS_MIN) * 100}%`,
-                  color: biasZone.id === z.id ? z.color : 'var(--text-dim)',
-                  fontWeight: biasZone.id === z.id ? 600 : 400,
-                }}>{z.label}</span>
-              ))}
-            </div>
+          {/* ── Refine: the assumptions behind the number ── */}
+          <div className="tune-divider">
+            <span>Refine</span>
           </div>
 
-          {/* Your bike's own numbers, tucked away: most riders never need them */}
-          {setupMode === 'type' && (
-            <div className="fold-block">
-              <div className="fold-head-row">
-                <button type="button" className="fold-head" onClick={() => setProgOpen((o) => !o)} aria-expanded={progOpen}>
-                  <Chevron open={progOpen} />
-                  Custom curve{' '}
-                  <span className="fold-tag">{customPreset ? '3 pts' : customProg !== null ? `${customProg}%` : 'optional'}</span>
-                </button>
-                <InfoIcon text={`End-to-end progression % — how much stiffer the suspension gets from top to bottom of travel. Most trail bikes are 15–25%.\n\nFormula: progression = (LR at top − LR at bottom) ÷ LR at top. A bike going 3.0 → 2.4 is (3.0 − 2.4) / 3.0 = 20%.\n\nThe reference value shown is typical for the selected suspension type. Override with your bike's actual number if you have it. The override uses a linear curve model.`} width={290} />
+          {/* Leverage curve: a picked bike supplies its own; otherwise a type */}
+          <div className="refine-block">
+            <div className="refine-label">Leverage curve</div>
+            {activeBike ? (
+              <div className="bike-note" style={{ marginBottom: 0 }}>
+                Using the measured {activeBike.name} curve, {fmtPct(calc.linkageMod)} at your sag.{' '}
+                <button type="button" className="link-btn" onClick={() => selectBike('')}>Use a linkage type instead</button>
               </div>
-              {progOpen && (
-                <div style={{ marginTop: 10 }}>
-                {selectedPreset && customProg === null && (
-                  <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginBottom: 6, paddingLeft: 2 }}>
-                    This type: <span style={{ color: selectedPreset.color }}>{selectedPreset.prog}%</span>. Override below with your bike's own figure.
-                  </div>
-                )}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ flex: 1 }}>
-                    <InputField
-                      label={customProg !== null ? 'Progression (linear model)' : 'Progression'}
-                      value={customProg !== null ? customProg : ''}
-                      onChange={(v) => { setCustomProg(Math.max(0, Math.min(50, v))); clearCurve() }}
-                      unit="%" min={0} max={50} step={1}
-                      tip="Optional. Enter your bike's actual end-to-end progression % from linkage software or manufacturer data. Overrides the suspension type preset with a linear curve model."
-                    />
-                  </div>
-                  {customProg !== null && (
+            ) : (
+              <>
+                <div className="linkage-tabs">
+                  <Tip text="Raw travel ÷ stroke, no linkage correction. The same assumption Fox and MRP calculators make. Use it if you don't know your bike's layout." width={280}>
                     <button
-                      onClick={() => setCustomProg(null)}
-                      style={{ fontSize: 10, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '3px 7px', cursor: 'pointer', marginTop: 18, whiteSpace: 'nowrap' }}
+                      type="button"
+                      className={`linkage-tab ${!hasCurve ? 'linkage-tab-active' : ''}`}
+                      onClick={() => { setLinkageId(null); setCustomProg(null); clearCurve() }}
                     >
-                      reset
+                      <span className="lt-name">Geometric</span>
                     </button>
-                  )}
+                  </Tip>
+                  {SUSPENSION_TYPES.map((type) => {
+                    const p = LINKAGE_PRESETS.find((pr) => pr.id === type.presetId)
+                    if (!p) return null
+                    const active = linkageId === p.id
+                    return (
+                      <Tip key={p.id} text={typeTip(type, p)} width={300}>
+                        <button
+                          type="button"
+                          className={`linkage-tab ${active ? 'linkage-tab-active' : ''}`}
+                          style={active ? { borderColor: p.color, boxShadow: `0 0 0 1px ${p.color}` } : {}}
+                          onClick={() => { setLinkageId(active ? null : p.id); setCustomProg(null); clearCurve() }}
+                        >
+                          <span className="lt-dot" style={{ background: p.color }} />
+                          <span className="lt-name" style={active ? { color: p.color } : {}}>{type.label}</span>
+                          <span className="lt-mod">{fmtPct(calc.typeMods[p.id] ?? 1)}</span>
+                        </button>
+                      </Tip>
+                    )
+                  })}
                 </div>
+                <div className="bike-note">
+                  {customPreset
+                    ? <>Using your 3-point curve below.</>
+                    : customProg !== null
+                      ? <>Using your {customProg}% progression below, linear model.</>
+                      : activePreset
+                        ? <>{typeLabel(activePreset.id)}: curve shape from the measured {activePreset.bike.name}.</>
+                        : <>Geometric: travel ÷ stroke, no correction. The percentages show what each type adds at your sag.</>}
+                </div>
+                {/* Your bike's own numbers, for when no type fits */}
+                  <div className="fold-block">
+                    <div className="fold-head-row">
+                      <button type="button" className="fold-head" onClick={() => setProgOpen((o) => !o)} aria-expanded={progOpen}>
+                        <Chevron open={progOpen} />
+                        Custom curve{' '}
+                        <span className="fold-tag">{customPreset ? '3 pts' : customProg !== null ? `${customProg}%` : 'optional'}</span>
+                      </button>
+                      <InfoIcon text={`End-to-end progression %: how much stiffer the suspension gets from top to bottom of travel. Most trail bikes are 15–25%.\n\nFormula: progression = (LR at top − LR at bottom) ÷ LR at top. A bike going 3.0 → 2.4 is (3.0 − 2.4) / 3.0 = 20%.\n\nThe reference value shown is typical for the selected suspension type. Override with your bike's actual number if you have it. The override uses a linear curve model.`} width={290} />
+                    </div>
+                    {progOpen && (
+                      <div style={{ marginTop: 10 }}>
+                      {selectedPreset && customProg === null && (
+                        <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginBottom: 6, paddingLeft: 2 }}>
+                          This type: <span style={{ color: selectedPreset.color }}>{selectedPreset.prog}%</span>. Override below with your bike's own figure.
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ flex: 1 }}>
+                          <InputField
+                            label={customProg !== null ? 'Progression (linear model)' : 'Progression'}
+                            value={customProg !== null ? customProg : ''}
+                            onChange={(v) => { setCustomProg(Math.max(0, Math.min(50, v))); clearCurve() }}
+                            unit="%" min={0} max={50} step={1}
+                            tip="Optional. Enter your bike's actual end-to-end progression % from linkage software or manufacturer data. Overrides the suspension type preset with a linear curve model."
+                          />
+                        </div>
+                        {customProg !== null && (
+                          <button
+                            onClick={() => setCustomProg(null)}
+                            style={{ fontSize: 10, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '3px 7px', cursor: 'pointer', marginTop: 18, whiteSpace: 'nowrap' }}
+                          >
+                            reset
+                          </button>
+                        )}
+                      </div>
 
-                {/* Custom curve: 3 points the rider enters */}
-                <div style={{ marginTop: 12 }}>
-                  <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: customPreset ? 'var(--accent)' : 'var(--text-dim)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    Or a measured curve (3 pts)
-                    <InfoIcon text={`For bikes where you have the leverage numbers off a graph. Read LR at the top, middle, and bottom of travel and enter them here. The calculator uses the three values as entered, and works out the shock stroke they imply from your travel.`} width={290} />
-                    {customPreset && (
-                      <button onClick={clearCurve} style={{ marginLeft: 'auto', fontSize: 9, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', cursor: 'pointer' }}>reset</button>
+                      {/* Custom curve: 3 points the rider enters */}
+                      <div style={{ marginTop: 12 }}>
+                        <div style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: customPreset ? 'var(--accent)' : 'var(--text-dim)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                          Or a measured curve (3 pts)
+                          <InfoIcon text={`For bikes where you have the leverage numbers off a graph. Read LR at the top, middle, and bottom of travel and enter them here. The calculator uses the three values as entered, and works out the shock stroke they imply from your travel.`} width={290} />
+                          {customPreset && (
+                            <button onClick={clearCurve} style={{ marginLeft: 'auto', fontSize: 9, color: 'var(--text-dim)', background: 'none', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', cursor: 'pointer' }}>reset</button>
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          {[['start', 'top', '0%'], ['mid', 'mid', '50%'], ['end', 'end', '100%']].map(([field, ph, pos]) => (
+                            <div key={field} style={{ flex: 1 }}>
+                              <input
+                                type="number" className="calc-input" style={{ width: '100%', textAlign: 'center', padding: '7px 6px' }}
+                                value={curveInput[field]} placeholder={ph}
+                                onChange={(e) => setCurveField(field)(e.target.value)}
+                                min={1} max={5} step={0.05}
+                              />
+                              <div style={{ fontSize: 9, color: 'var(--text-dim)', textAlign: 'center', marginTop: 3, fontFamily: 'var(--font-mono)' }}>{pos} · LR</div>
+                            </div>
+                          ))}
+                        </div>
+                        {customPreset && calc.usesAbsCurve && calc.effStroke && (
+                          <div style={{ fontSize: 9.5, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginTop: 7, lineHeight: 1.55 }}>
+                            Your numbers are used as-is. With {vals.wheelTravel}mm travel they imply a{' '}
+                            <span style={{ color: 'var(--accent)' }}>{calc.effStroke.toFixed(1)}mm stroke</span>, which the calc uses.
+                            {Math.abs(calc.effStroke - vals.shockStroke) / vals.shockStroke > 0.04 && (
+                              <span style={{ color: '#f0b429' }}> Your Shock Stroke field says {vals.shockStroke}mm, worth a re-check.</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      </div>
                     )}
                   </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    {[['start', 'top', '0%'], ['mid', 'mid', '50%'], ['end', 'end', '100%']].map(([field, ph, pos]) => (
-                      <div key={field} style={{ flex: 1 }}>
-                        <input
-                          type="number" className="calc-input" style={{ width: '100%', textAlign: 'center', padding: '7px 6px' }}
-                          value={curveInput[field]} placeholder={ph}
-                          onChange={(e) => setCurveField(field)(e.target.value)}
-                          min={1} max={5} step={0.05}
-                        />
-                        <div style={{ fontSize: 9, color: 'var(--text-dim)', textAlign: 'center', marginTop: 3, fontFamily: 'var(--font-mono)' }}>{pos} · LR</div>
-                      </div>
-                    ))}
-                  </div>
-                  {customPreset && calc.usesAbsCurve && calc.effStroke && (
-                    <div style={{ fontSize: 9.5, fontFamily: 'var(--font-mono)', color: 'var(--text-dim)', marginTop: 7, lineHeight: 1.55 }}>
-                      Your numbers are used as-is. With {vals.wheelTravel}mm travel they imply a{' '}
-                      <span style={{ color: 'var(--accent)' }}>{calc.effStroke.toFixed(1)}mm stroke</span>, which the calc uses.
-                      {Math.abs(calc.effStroke - vals.shockStroke) / vals.shockStroke > 0.04 && (
-                        <span style={{ color: '#f0b429' }}> Your Shock Stroke field says {vals.shockStroke}mm — worth a re-check.</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-                </div>
-              )}
+              </>
+            )}
+          </div>
+
+          {/* Rear weight bias: a guess unless measured, so the measurement lives right here */}
+          <div className="refine-block">
+            <div className="input-group-header tune-header">
+              Rear weight bias
+              <InfoIcon text={`How much of your weight loads the rear wheel. It follows your riding position: seated and forward on an XC bike puts less on the rear, standing back in an attack position on a slack bike puts more. Most calculators assume 60-65% without saying so.\n\nIf you already run a spring, measuring beats guessing.`} width={290} />
             </div>
-          )}
+            <div className="sag-compact">
+              <div className="sag-compact-top">
+                <span className="sag-compact-val" style={{ color: biasZone.color }}>{vals.rearPct}%</span>
+                <span className="sag-compact-zone" style={{ color: biasZone.color }}>{biasZone.label}</span>
+                <span className="bias-load">· {weightOut(calc.rearForceN / G)} on the rear</span>
+              </div>
+              <div className="sag-track-wrap">
+                {BIAS_ZONES.map((z) => (
+                  <div key={z.id} className="sag-seg" style={{
+                    left: `${(z.min - BIAS_MIN) / (BIAS_MAX - BIAS_MIN) * 100}%`,
+                    width: `${(z.max - z.min) / (BIAS_MAX - BIAS_MIN) * 100}%`,
+                    background: z.color, opacity: biasZone.id === z.id ? 0.4 : 0.13,
+                  }} />
+                ))}
+              </div>
+              <input
+                type="range" min={BIAS_MIN} max={BIAS_MAX} step={1}
+                value={vals.rearPct}
+                onChange={(e) => set('rearPct')(parseInt(e.target.value))}
+                className="sag-slider" style={{ '--sag-color': biasZone.color }}
+                aria-label="Rear weight bias"
+              />
+              <div className="sag-zone-labels">
+                {BIAS_ZONES.map((z) => (
+                  <span key={z.id} style={{
+                    left: `${(z.min - BIAS_MIN) / (BIAS_MAX - BIAS_MIN) * 100}%`,
+                    color: biasZone.id === z.id ? z.color : 'var(--text-dim)',
+                    fontWeight: biasZone.id === z.id ? 600 : 400,
+                  }}>{z.label}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+
 
         </div>
 
@@ -908,29 +889,82 @@ export default function SpringCalculator({ requestedBike = null }) {
               <span className="big-rate-num" style={{ color: zone.color }}>{calc.nmm ? calc.nmm.toFixed(1) : '—'}</span>
               <span className="big-rate-unit">N/mm</span>
             </div>
-            <div className="big-rate-zone" style={{ color: zone.color }}>{zone.label} setup</div>
-            {calc.lbin && (
-              <div className="rate-sentence">
-                The linear coil rate that puts you at {Math.round(calc.userSag.shockSagPct * 100)}% shock sag on this bike.
+
+            {/* The springs you can actually buy either side of the exact rate */}
+            {buy.length > 0 && (
+              <div className="buy-line">
+                {buy.length === 1 ? 'Closest spring: ' : 'Closest springs: '}
+                {buy.map((o, i) => (
+                  <span key={o.rate}>
+                    {i > 0 && ' or '}
+                    <strong>{o.rate}</strong> ({o.sagPct != null ? `${pct1(o.sagPct)}%` : '—'}{i === 0 ? ` ${sagLabel}` : ''})
+                  </span>
+                ))}
               </div>
             )}
 
-            {/* ── Stock springs, and the sag each one actually gives ── */}
-            {calc.springOptions.length > 0 && (
-              <div className="spring-options">
-                <div className="spring-options-label">
-                  Stock springs (lb/in) · {sagLabel}
-                  <InfoIcon width={290} text={"Where each stock spring actually puts you. Solved at each spring's own sag point, since the leverage ratio changes as the bike sits deeper.\n\nMost brands sell in 25 lb/in steps, Cane Creek in 50. Stamped rates can be a few percent off."} />
+            {/* ── Already running a coil: size the spring from its measured sag ── */}
+            {calc.lbin && (
+          <div className="fold-block">
+            <div className="fold-head-row">
+              <button type="button" className="fold-head" onClick={() => setCheckOpen((o) => !o)} aria-expanded={checkOpen}>
+                <Chevron open={checkOpen} />
+                Check your current spring
+              </button>
+            </div>
+          {checkOpen && (
+            <>
+              <div className="fold-suggest">Enter the spring on your bike now and the sag at the shock o-ring once the bike settles. Your real rear load sets the spring you actually need.</div>
+              <div className="measure-grid">
+                <label htmlFor="check-spring">Your spring</label>
+                <div className="fold-input-wrap">
+                  <input id="check-spring" type="number" inputMode="numeric" step={25} placeholder={nearestStock ?? ''}
+                    value={checkSpring} onChange={(e) => setCheckSpring(e.target.value)} />
+                  <span className="fold-unit">lb/in</span>
                 </div>
-                <div className="spring-options-row">
-                  {calc.springOptions.map((o) => (
-                    <span key={o.rate} className={`spring-opt${o.nearest ? ' spring-opt-nearest' : ''}`}
-                      style={o.nearest ? { color: zone.color } : undefined}>
-                      <span className="spring-opt-rate">{o.rate}</span> → {o.sagPct != null ? `${pct1(o.sagPct)}%` : '—'}
-                    </span>
-                  ))}
+                <label htmlFor="check-sag">Measured sag</label>
+                <div className="fold-input-wrap">
+                  <input id="check-sag" type="number" inputMode="decimal" step={0.5} placeholder="mm"
+                    value={checkSagMm} onChange={(e) => setCheckSagMm(e.target.value)} />
+                  <span className="fold-unit">mm</span>
+                </div>
+                <label htmlFor="check-preload">Preload</label>
+                <div className="fold-input-wrap">
+                  <input id="check-preload" type="number" inputMode="decimal" step={0.5} placeholder="0"
+                    value={checkPreload} onChange={(e) => setCheckPreload(e.target.value)} />
+                  <span className="fold-unit">mm</span>
                 </div>
               </div>
+              {check?.error && <div className="fold-warn">{check.error}</div>}
+              {check && !check.error && (() => {
+                const steps = Math.round((check.recStock - check.rate) / 25)
+                const onTarget = Math.abs(check.recLbin - check.rate) < 12.5
+                const biasPct = pct0(check.bias)
+                return (
+                  <>
+                    <div className="fold-suggest">
+                      {onTarget
+                        ? <>Your {check.rate} lb/in is right for {targetPct}% {sagLabel}.</>
+                        : <>For {targetPct}% {sagLabel} you want <strong>{Math.round(check.recLbin)} lb/in</strong>: a{' '}
+                            <strong>{check.recStock}</strong>{steps !== 0 ? ` (${Math.abs(steps)} size${Math.abs(steps) > 1 ? 's' : ''} ${steps > 0 ? 'stiffer' : 'softer'})` : ''}.</>}{' '}
+                      Your {check.rate} sits at {pct1(check.measuredPct)}% shock sag now, which means
+                      about {weightOut(check.wheelForceN / G)} on the rear, {biasPct}% of your weight{biasPct !== vals.rearPct ? ` (the slider says ${vals.rearPct}%)` : ''}.
+                    </div>
+                    {!check.plausible && (
+                      <div className="fold-warn">That's well outside the usual 55–75% rear bias. Re-check the reading, your rider weight, and the spring's stamped rate.</div>
+                    )}
+                    {check.plausible && biasPct !== vals.rearPct && (
+                      <button type="button" className="fold-apply"
+                        onClick={() => set('rearPct')(Math.min(BIAS_MAX, Math.max(BIAS_MIN, biasPct)))}>
+                        Set the slider to {biasPct}%
+                      </button>
+                    )}
+                  </>
+                )
+              })()}
+            </>
+          )}
+          </div>
             )}
 
             {/* ── Preload fine-tune (optional layer on top of the sag-anchored rate) ── */}
@@ -951,11 +985,11 @@ export default function SpringCalculator({ requestedBike = null }) {
                       Preload <span className="fold-tag">optional</span>
                       {!preloadOpen && <span className="fold-collapsed-hint">· {hint}</span>}
                     </button>
-                    <InfoIcon width={300} text={"Preload pre-compresses the spring by winding the collar. It does NOT change spring rate. It shifts the whole force curve up, so it only moves ride height (sag). Winding X mm of preload reduces shock sag by X mm on any spring.\n\nUse it to land the nearest stock size on your sag, not as a substitute for rate. Most coil shocks cap around 2-3 turns (~5mm) to stay clear of coil bind. Negative = a top-out gap (collar backed off, or a spring a hair short of installed length)."} />
                   </div>
                   {preloadOpen && (
                     <>
                       <div className="fold-suggest">
+                        Preload moves ride height, not rate: each mm wound in takes a mm off shock sag.{' '}
                         {pl.nearestLbin} lb/in sits at <strong>{pct1(pl.stockSagPct)}%</strong> {sagLabel} on its own.{' '}
                         {pl.toTargetMm >= 0.15
                           ? <>Wind <strong>~{pl.toTargetMm.toFixed(1)}mm</strong> (≈{toTargetLb} lb) to reach {targetPct}%.</>
@@ -982,107 +1016,6 @@ export default function SpringCalculator({ requestedBike = null }) {
                 </div>
               )
             })()}
-
-            {/* ── Check your measured sag ── */}
-            {calc.lbin && (
-              <div className="fold-block">
-                <div className="fold-head-row">
-                  <button type="button" className="fold-head" onClick={() => setCheckOpen((o) => !o)} aria-expanded={checkOpen}>
-                    <Chevron open={checkOpen} />
-                    Check your measured sag
-                    {!checkOpen && <span className="fold-collapsed-hint">· already running a spring?</span>}
-                  </button>
-                  <InfoIcon width={300} text={"Enter the spring you run and the sag you measure at the shock's o-ring. The spring force at that sag, divided by the leverage ratio there, is the load actually on your rear wheel. That replaces the rear weight bias guess with a measurement, and the spring for your target is sized from it.\n\nBounce a few times and let the bike settle before reading. Seal friction can hold it a few mm high or low."} />
-                </div>
-                {checkOpen && (
-                  <>
-                    <div className="fold-row">
-                      <label htmlFor="check-spring">Spring</label>
-                      <div className="fold-input-wrap">
-                        <input id="check-spring" type="number" inputMode="numeric" step={25} placeholder={nearestStock ?? ''}
-                          value={checkSpring} onChange={(e) => setCheckSpring(e.target.value)} />
-                        <span className="fold-unit">lb/in</span>
-                      </div>
-                      <label htmlFor="check-sag">Sag</label>
-                      <div className="fold-input-wrap">
-                        <input id="check-sag" type="number" inputMode="decimal" step={0.5} placeholder="mm"
-                          value={checkSagMm} onChange={(e) => setCheckSagMm(e.target.value)} />
-                        <span className="fold-unit">mm</span>
-                      </div>
-                      <label htmlFor="check-preload">Preload</label>
-                      <div className="fold-input-wrap">
-                        <input id="check-preload" type="number" inputMode="decimal" step={0.5} placeholder="0"
-                          value={checkPreload} onChange={(e) => setCheckPreload(e.target.value)} />
-                        <span className="fold-unit">mm</span>
-                      </div>
-                    </div>
-                    {!check && (
-                      <div className="fold-suggest">Measured at the shock: how far the o-ring moved from full extension.</div>
-                    )}
-                    {check?.error && <div className="fold-warn">{check.error}</div>}
-                    {check && !check.error && (() => {
-                      const steps = Math.round((check.recStock - check.rate) / 25)
-                      const onTarget = Math.abs(check.recLbin - check.rate) < 12.5
-                      const biasPct = pct0(check.bias)
-                      return (
-                        <>
-                          <div className="fold-suggest">
-                            Your {check.rate} lb/in sits at <strong>{pct1(check.measuredPct)}%</strong> shock sag. That puts
-                            about <strong>{weightOut(check.wheelForceN / G)}</strong> on the rear wheel,{' '}
-                            <strong>{biasPct}%</strong> of your weight{biasPct !== vals.rearPct ? ` (the calculator is assuming ${vals.rearPct}%)` : ''}.{' '}
-                            {onTarget
-                              ? <>That spring is right for {targetPct}% {sagLabel}.</>
-                              : <>For {targetPct}% {sagLabel} you want <strong>{Math.round(check.recLbin)} lb/in</strong>, so
-                                  a {check.recStock}{steps !== 0 ? ` (${Math.abs(steps)} size${Math.abs(steps) > 1 ? 's' : ''} ${steps > 0 ? 'stiffer' : 'softer'})` : ''}.</>}
-                          </div>
-                          {!check.plausible && (
-                            <div className="fold-warn">That's well outside the usual 55–75% rear bias. Re-check the reading, your rider weight, and the spring's stamped rate.</div>
-                          )}
-                          {check.plausible && biasPct !== vals.rearPct && (
-                            <button type="button" className="fold-apply"
-                              onClick={() => set('rearPct')(Math.min(BIAS_MAX, Math.max(BIAS_MIN, biasPct)))}>
-                              Use {biasPct}% rear bias in the calculator
-                            </button>
-                          )}
-                        </>
-                      )
-                    })()}
-                  </>
-                )}
-              </div>
-            )}
-
-            <div className="results-meta">
-              <Tip text="Leverage ratio = wheel travel ÷ shock stroke. The arrow shows the ratio at your sag point for the selected curve, which is what the spring actually works against." width={260}>
-                <span className="results-meta-tip">
-                  LR {calc.geoLR ? calc.geoLR.toFixed(2) : '—'}:1
-                  {hasCurve && calc.effectiveLR ? <> → <span style={{ color: curveColor }}>{calc.effectiveLR.toFixed(2)}:1</span></> : null}
-                </span>
-              </Tip>
-              <span className="results-meta-sep">·</span>
-              <Tip text="Rider weight × rear bias: the load the rear shock has to hold at sag.">
-                <span className="results-meta-tip">
-                  Rear load {weightOut(calc.rearForceN / G)} · {Math.round(calc.rearForceN)} N
-                </span>
-              </Tip>
-              <span className="results-meta-sep">·</span>
-              {hasCurve
-                ? <span style={{ color: curveColor }}>{fmtPct(calc.linkageMod)} linkage correction</span>
-                : <span>no linkage correction (geometric)</span>}
-            </div>
-            {hasCurve && (
-              <div className="curve-source" style={{ color: curveColor }}>
-                {activeBike
-                  ? <>measured curve · {activeBike.name} ({activeBike.year})</>
-                  : customPreset
-                    ? <>your 3-point curve</>
-                    : customProg !== null
-                      ? <>custom {customProg}% progression · linear model</>
-                      : activePreset
-                        ? <>{typeLabel(activePreset.id)} shape · from the measured {activePreset.bike.name}</>
-                        : null}
-              </div>
-            )}
           </div>
 
           {/* ── Charts ── */}
@@ -1092,8 +1025,7 @@ export default function SpringCalculator({ requestedBike = null }) {
               {/* A — Spring force (clamped Y so crossing is prominent) */}
               <div>
                 <div className="chart-pair-title">
-                  Spring Force at Wheel
-                  <InfoIcon text={`Force your spring delivers at the rear wheel as it compresses. Yellow dashed line = your rear load.\n\nWhere they cross is your sag point. Y-axis is zoomed to that region so you can see clearly whether you're over or under-sprung.`} width={260} />
+                  Spring force at the wheel
                 </div>
                 <ResponsiveContainer width="100%" height={320}>
                   <LineChart data={calc.curveData} margin={{ top: 22, right: 12, left: 0, bottom: 16 }}>
@@ -1139,8 +1071,7 @@ export default function SpringCalculator({ requestedBike = null }) {
               {/* B — Your bike's LR curve */}
               <div>
                 <div className="chart-pair-title">
-                  Your Leverage Curve · wheel/shock
-                  <InfoIcon text={`LR = wheel travel ÷ shock travel at each point in the stroke.\n\nCounter-intuitive but important: a FALLING curve means PROGRESSIVE (rising-rate) suspension — the shock gets harder to compress deeper in travel, resisting bottom-out. A RISING curve is digressive (less support deeper in travel). Flat = linear.\n\nThe "Unknown" baseline is flat because without linkage shape data we can only use your overall geometry ratio.`} width={290} />
+                  Leverage ratio · wheel ÷ shock
                 </div>
                 <ResponsiveContainer width="100%" height={320}>
                   <LineChart data={calc.curveData} margin={{ top: 22, right: 12, left: 0, bottom: 16 }}>
@@ -1186,30 +1117,11 @@ export default function SpringCalculator({ requestedBike = null }) {
 
             </div>
 
-            <div className="calc-explainer">
-              <div className="calc-explainer-title">Why linkage type changes your spring rate</div>
-              <p>
-                Your spring is sized so the shock reaches target sag under your weight. Most linkages have a
-                higher leverage ratio early in the stroke, right where sag sits, so at sag the spring is working
-                harder than travel ÷ stroke suggests and needs to be stiffer.
-              </p>
-              <p>
-                At your current sag:{' '}
-                {SUSPENSION_TYPES.map((t, i) => {
-                  const p = LINKAGE_PRESETS.find((pr) => pr.id === t.presetId)
-                  return (
-                    <span key={t.presetId}>
-                      <strong style={{ color: p?.color }}>{t.label} {fmtPct(calc.typeMods[t.presetId] ?? 1)}</strong>
-                      {i < SUSPENSION_TYPES.length - 1 ? ', ' : ''}
-                    </span>
-                  )
-                })}
-                {activeBike ? <>, and the measured <strong style={{ color: BIKE_COLOR }}>{activeBike.name} {fmtPct(calc.linkageMod)}</strong></> : null}.
-                {' '}For all four types the correction shrinks as you run more sag, because sag moves deeper into the travel, where the
-                leverage ratio has fallen closer to its average. Geometric applies none, the same assumption Fox and
-                MRP calculators make.
-              </p>
-            </div>
+            <p className="chart-note">
+              {hasCurve
+                ? <>At your sag the curve reads {calc.effectiveLR?.toFixed(2)}:1 against {calc.geoLR?.toFixed(2)}:1 for travel ÷ stroke, so the spring needs {Math.abs((calc.linkageMod - 1) * 100).toFixed(1)}% {calc.linkageMod >= 1 ? 'more' : 'less'}.</>
+                : <>Geometric uses one ratio, {calc.geoLR?.toFixed(2)}:1, for the whole travel. Pick your bike or a linkage type to use a real curve.</>}
+            </p>
           </div>
 
           {/* ── Where to go next ── */}
