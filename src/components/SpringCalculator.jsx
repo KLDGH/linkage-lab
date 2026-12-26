@@ -194,7 +194,7 @@ function InfoIcon({ text, width }) {
   return <Tip text={text} width={width} interactive><span className="info-icon" aria-hidden="true">ⓘ</span></Tip>
 }
 
-// Rotating caret used by the fold-out blocks (preload, measured sag).
+// Rotating caret used by the fold-out blocks (preload, custom curve).
 function Chevron({ open }) {
   return (
     <span className={`fold-chevron${open ? ' fold-chevron-open' : ''}`} aria-hidden="true">

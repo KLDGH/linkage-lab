@@ -162,7 +162,7 @@ export default function BikeCompare({ onUseBike }) {
           suggests. A flat or rising one, like the single-pivot Starling, needs about what travel ÷ stroke says.
         </p>
         <p>
-          Anti-squat and pedal kickback need pivot coordinates; a kinematics tool that solves them is in development. For how kickback
+          Anti-squat and pedal kickback need pivot coordinates, so they aren&apos;t compared here. For how kickback
           works, see <Link to="/learn/geometry/axle-path">Learn: axle path and chain growth</Link>.
         </p>
         <p>

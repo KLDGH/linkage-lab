@@ -10,9 +10,9 @@ Live → [solitairedynamics.com](https://solitairedynamics.com)
 
 ### Spring Rate Calculator
 
-Enter rider weight, wheel travel, shock stroke, target sag and rear weight bias to get a recommended coil spring rate in N/mm and lb/in. Start from your bike to use its measured leverage curve, or from a linkage type plus your own travel and stroke. The default, Geometric, applies no linkage correction and uses travel ÷ stroke alone.
+Enter rider weight, wheel travel, shock stroke, target sag and rear weight bias to get a recommended coil spring rate in N/mm and lb/in. Pick your bike to fill in its travel, stroke and measured leverage curve, or enter your own travel and stroke and choose a linkage type. The default, Geometric, applies no linkage correction and uses travel ÷ stroke alone.
 
-The results show both units, the stock spring sizes with the sag each one gives, and charts of spring force and leverage ratio through the travel. Fold-out blocks handle preload and back-solve your real load from a measured sag.
+The results show the exact rate in both units, the closest stock springs with the sag each one gives, and charts of spring force and leverage ratio through the travel. A fold-out block handles preload.
 
 ### Bike Comparison
 
