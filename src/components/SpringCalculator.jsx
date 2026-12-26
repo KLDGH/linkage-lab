@@ -7,6 +7,7 @@ import {
 } from '../lib/springMath'
 import { LINKAGE_PRESETS, getLrAtTravel, averageLr } from '../lib/linkagePresets'
 import { BIKE_PRESETS } from '../lib/bikePresets'
+import { replaceUrl, track, trackInput } from '../lib/analytics'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartTooltip, ReferenceLine, ResponsiveContainer,
@@ -243,8 +244,9 @@ function parseUrlState() {
   if (typeof window === 'undefined') return {}
   const p = new URLSearchParams(window.location.search)
   if (![...p.keys()].length) return {}
+  // Stroke used to be `s`, which analytics tools read as a site search. Old links still work.
   const num = (k) => { const v = parseFloat(p.get(k)); return isNaN(v) ? null : v }
-  const w = num('w'), t = num('t'), s = num('s'), b = num('b'), sag = num('sag'), prog = num('prog'), pl = num('pl')
+  const w = num('w'), t = num('t'), s = num('st') ?? num('s'), b = num('b'), sag = num('sag'), prog = num('prog'), pl = num('pl')
   const link = p.get('link')
   const mode = p.get('mode')
   const u = p.get('u')
@@ -281,7 +283,7 @@ function stateToQuery({ vals, sagPct, sagMode, linkageId, customProg, customPres
   const p = new URLSearchParams()
   p.set('w', vals.riderWeightKg.toFixed(1))
   p.set('t', String(vals.wheelTravel))
-  p.set('s', String(vals.shockStroke))
+  p.set('st', String(vals.shockStroke))
   p.set('b', String(vals.rearPct))
   p.set('sag', String(Math.round(sagPct * 100)))
   p.set('mode', sagMode)
@@ -358,13 +360,14 @@ export default function SpringCalculator({ requestedBike = null }) {
   useEffect(() => {
     const id = setTimeout(() => {
       const query = stateToQuery({ vals, sagPct, sagMode, linkageId, customProg, customPreset, bikeId, preloadMm, weightLbs })
-      window.history.replaceState(null, '', `${window.location.pathname}?${query}${window.location.hash}`)
+      replaceUrl(`${window.location.pathname}?${query}${window.location.hash}`)
     }, 200)
     return () => clearTimeout(id)
   }, [vals, sagPct, sagMode, linkageId, customProg, customPreset, bikeId, preloadMm, weightLbs])
 
   // Copy current URL to clipboard with brief "copied" feedback
   const copyShareLink = async () => {
+    track('share_link', 'bike', bikeId || linkageId || 'geometric')
     try {
       await navigator.clipboard.writeText(window.location.href)
       setShareStatus('copied')
@@ -582,7 +585,7 @@ export default function SpringCalculator({ requestedBike = null }) {
           <select
             className={`bike-select bike-select-full ${activeBike ? 'bike-select-active' : ''}`}
             value={bikeId ?? ''}
-            onChange={(e) => selectBike(e.target.value)}
+            onChange={(e) => { track('bike_select', 'bike', e.target.value || 'cleared'); selectBike(e.target.value) }}
             aria-label="Bike"
           >
             <option value="">Your bike (optional)…</option>
@@ -594,18 +597,18 @@ export default function SpringCalculator({ requestedBike = null }) {
             {activeBike
               ? <>{activeBike.year} model · measured curve, {bikeProg(activeBike)}% progression.</>
               : <>Not listed? Enter travel and stroke, or{' '}
-                  <a className="bike-request" href="mailto:hello@solitairedynamics.com?subject=Bike%20request%20for%20the%20spring%20calculator">request it</a>.</>}
+                  <a className="bike-request" onClick={() => track('bike_request', 'page', 'calculator')} href="mailto:hello@solitairedynamics.com?subject=Bike%20request%20for%20the%20spring%20calculator">request it</a>.</>}
           </div>
 
           <div className="input-pair">
             <InputField
               label="Wheel travel"
-              value={vals.wheelTravel} onChange={set('wheelTravel')} unit="mm" min={50} max={300} step={5}
+              value={vals.wheelTravel} onChange={(v) => { trackInput('travel'); set('wheelTravel')(v) }} unit="mm" min={50} max={300} step={5}
             />
             <InputField
               label="Shock stroke"
               tip="How far the shock shaft travels. Usually printed on the shock body (e.g. '55mm'). Not the same as eye-to-eye length."
-              value={vals.shockStroke} onChange={set('shockStroke')} unit="mm" min={20} max={120} step={0.5}
+              value={vals.shockStroke} onChange={(v) => { trackInput('stroke'); set('shockStroke')(v) }} unit="mm" min={20} max={120} step={0.5}
               dim={!!customPreset}
             />
           </div>
@@ -614,7 +617,7 @@ export default function SpringCalculator({ requestedBike = null }) {
             label="Rider + gear"
             tip="Your body weight plus riding gear. Add ~2-3 kg / 5 lbs for helmet, pads, pack, shoes. E-bike: add about 14 kg / 30 lbs for the extra weight. On a normal bike, the bike's weight and a little preload roughly cancel out."
             value={displayWeight(vals.riderWeightKg)}
-            onChange={(v) => set('riderWeightKg')(toKg(v))}
+            onChange={(v) => { trackInput('rider_weight'); set('riderWeightKg')(toKg(v)) }}
             unit={
               <span className="unit-pill">
                 <button type="button" className={`unit-pill-btn ${!weightLbs ? 'unit-pill-active' : ''}`} onClick={() => setWeightLbs(false)}>kg</button>
@@ -655,7 +658,7 @@ export default function SpringCalculator({ requestedBike = null }) {
             <input
               type="range" min={SAG_MIN} max={SAG_MAX} step={1}
               value={Math.round(sagPct * 100)}
-              onChange={(e) => setSagPct(parseInt(e.target.value) / 100)}
+              onChange={(e) => { trackInput('sag'); setSagPct(parseInt(e.target.value) / 100) }}
               className="sag-slider" style={{ '--sag-color': zone.color }}
               aria-label="Target sag"
             />
@@ -705,7 +708,7 @@ export default function SpringCalculator({ requestedBike = null }) {
                           type="button"
                           className={`linkage-tab ${active ? 'linkage-tab-active' : ''}`}
                           style={active ? { borderColor: p.color, boxShadow: `0 0 0 1px ${p.color}` } : {}}
-                          onClick={() => { setLinkageId(active ? null : p.id); setCustomProg(null); clearCurve() }}
+                          onClick={() => { track('linkage_select', 'linkage', active ? 'geometric' : p.id); setLinkageId(active ? null : p.id); setCustomProg(null); clearCurve() }}
                         >
                           <span className="lt-dot" style={{ background: p.color }} />
                           <span className="lt-name" style={active ? { color: p.color } : {}}>{type.label}</span>
@@ -727,7 +730,7 @@ export default function SpringCalculator({ requestedBike = null }) {
                 {/* Your bike's own numbers, for when no type fits */}
                   <div className="fold-block">
                     <div className="fold-head-row">
-                      <button type="button" className="fold-head" onClick={() => setProgOpen((o) => !o)} aria-expanded={progOpen}>
+                      <button type="button" className="fold-head" onClick={() => { trackInput('custom_curve'); setProgOpen((o) => !o) }} aria-expanded={progOpen}>
                         <Chevron open={progOpen} />
                         Custom curve{' '}
                         <span className="fold-tag">{customPreset ? '3 pts' : customProg !== null ? `${customProg}%` : 'optional'}</span>
@@ -824,7 +827,7 @@ export default function SpringCalculator({ requestedBike = null }) {
               <input
                 type="range" min={BIAS_MIN} max={BIAS_MAX} step={1}
                 value={vals.rearPct}
-                onChange={(e) => set('rearPct')(parseInt(e.target.value))}
+                onChange={(e) => { trackInput('rear_bias'); set('rearPct')(parseInt(e.target.value)) }}
                 className="sag-slider" style={{ '--sag-color': biasZone.color }}
                 aria-label="Rear weight bias"
               />
@@ -889,7 +892,7 @@ export default function SpringCalculator({ requestedBike = null }) {
               return (
                 <div className="fold-block">
                   <div className="fold-head-row">
-                    <button type="button" className="fold-head" onClick={() => setPreloadOpen((o) => !o)} aria-expanded={preloadOpen}>
+                    <button type="button" className="fold-head" onClick={() => { trackInput('preload'); setPreloadOpen((o) => !o) }} aria-expanded={preloadOpen}>
                       <Chevron open={preloadOpen} />
                       Preload <span className="fold-tag">optional</span>
                       {!preloadOpen && <span className="fold-collapsed-hint">· {hint}</span>}

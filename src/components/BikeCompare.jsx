@@ -5,6 +5,7 @@ import {
   Tooltip, ReferenceArea, ReferenceLine, ResponsiveContainer,
 } from 'recharts'
 import { BIKE_PRESETS } from '../lib/bikePresets'
+import { track } from '../lib/analytics'
 import { getLrAtTravel, averageLr, progression } from '../lib/linkagePresets'
 import { leverageRatio, resolveSag, lrAtTravelFrac } from '../lib/springMath'
 
@@ -167,7 +168,8 @@ export default function BikeCompare({ onUseBike }) {
         </p>
         <p>
           Missing your bike?{' '}
-          <a href="mailto:hello@solitairedynamics.com?subject=Bike%20request%20for%20the%20leverage%20comparison">
+          <a href="mailto:hello@solitairedynamics.com?subject=Bike%20request%20for%20the%20leverage%20comparison"
+            onClick={() => track('bike_request', 'page', 'compare')}>
             Request it
           </a>{' '}
           with the model and year.

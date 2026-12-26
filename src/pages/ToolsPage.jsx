@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import SpringCalculator from '../components/SpringCalculator'
 import BikeCompare from '../components/BikeCompare'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { replaceUrl, track } from '../lib/analytics'
 
 const TABS = [
   { id: 'spring', label: 'Spring rate' },
@@ -25,7 +26,7 @@ export default function ToolsPage() {
   const choose = (id) => {
     setTab(id)
     const { pathname, search } = window.location
-    window.history.replaceState(null, '', `${pathname}${search}${id === 'compare' ? '#compare' : ''}`)
+    replaceUrl(`${pathname}${search}${id === 'compare' ? '#compare' : ''}`)
     window.scrollTo(0, 0)
   }
 
@@ -33,6 +34,7 @@ export default function ToolsPage() {
   // picking the same bike twice still count as a new request.
   const [requestedBike, setRequestedBike] = useState(null)
   const sendBikeToCalculator = (id) => {
+    track('bike_from_compare', 'bike', id)
     setRequestedBike((r) => ({ id, n: (r?.n ?? 0) + 1 }))
     choose('spring')
   }
@@ -43,7 +45,7 @@ export default function ToolsPage() {
       <div className="tool-tabs" role="tablist" aria-label="Tools">
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`}
-            className={`tool-tab${tab === t.id ? ' tool-tab-active' : ''}`} onClick={() => choose(t.id)}>
+            className={`tool-tab${tab === t.id ? ' tool-tab-active' : ''}`} onClick={() => { track('tool_tab', 'tab', t.id); choose(t.id) }}>
             {t.label}
           </button>
         ))}
